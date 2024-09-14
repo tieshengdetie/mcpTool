@@ -130,7 +130,7 @@ func Round(num float64, places int) float64 {
 }
 
 // Contains 判断切片中是否包含某一元素
-func Contains(slice []int, element int) bool {
+func Contains[T comparable](slice []T, element T) bool {
 	for _, v := range slice {
 		if v == element {
 			return true

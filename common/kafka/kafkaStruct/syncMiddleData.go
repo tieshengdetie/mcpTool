@@ -64,3 +64,20 @@ type ClassEvent struct {
 	Old  []SchoolClass `json:"old"`
 	CommonResp
 }
+type Person struct {
+	CreatedAt    string `json:"created_at"`
+	UpdatedAt    string `json:"updated_at"`
+	PersonId     int64  `json:"person_id"`
+	Username     string `json:"username"`
+	SexCode      string `json:"sex_code"`
+	Phone        string `json:"phone"`
+	CardTypeCode string `json:"card_type_code"`
+	CardNumber   string `json:"card_number"`
+	ExternalId   string `json:"external_id"`
+	Status       int8   `json:"status"`
+}
+type PersonEvent struct {
+	Data []Person `json:"data"`
+	Old  []Person `json:"old"`
+	CommonResp
+}

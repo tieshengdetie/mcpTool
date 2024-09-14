@@ -116,3 +116,16 @@ type SchoolGrade struct {
 func (*SchoolGrade) TableName() string {
 	return "t_school_grade"
 }
+
+type OrganizationPersonContact struct {
+	CreatedAt *time.Time `json:"created_at" gorm:"column:created_at;comment:'创建时间';default:NULL"`
+	UpdatedAt *time.Time `json:"updated_at" gorm:"column:updated_at;comment:'更新时间';default:NULL"`
+	PersonId  int64      `json:"person_id" gorm:"primaryKey;column:person_id;comment:'人员Id';not null"`
+	OrganType string     `json:"organ_type" gorm:"primaryKey;column:organ_type;comment:'组织类型';type:varchar(20);not null"`
+	OrganId   int64      `json:"organ_id" gorm:"primaryKey;column:organ_id;comment:'组织Id';not null"`
+}
+
+// TableName sets the insert table name for this struct type
+func (*OrganizationPersonContact) TableName() string {
+	return "t_organization_person_contact"
+}

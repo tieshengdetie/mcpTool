@@ -30,6 +30,7 @@ func main() {
 	// 1.初始化配置
 	initialize.InitConfig(envString)
 	initialize.InitDreamDB()
+	initialize.InitMiddleDB()
 	//initialize.InitDB()
 	//initialize.InitDwsDB()
 	//initialize.InitMongo()

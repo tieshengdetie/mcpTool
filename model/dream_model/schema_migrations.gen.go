@@ -8,8 +8,8 @@ const TableNameSchemaMigrationsEntity = "schema_migrations"
 
 // SchemaMigrationsEntity mapped from table <schema_migrations>
 type SchemaMigrationsEntity struct {
-	Version Version `gorm:"column:version;type:bigint(20);primaryKey" json:"version"`
-	Dirty   int64   `gorm:"column:dirty;type:tinyint(1);not null" json:"dirty"`
+	Version int64 `gorm:"column:version;type:bigint(20);primaryKey" json:"version"`
+	Dirty   int64 `gorm:"column:dirty;type:tinyint(1);not null" json:"dirty"`
 }
 
 // TableName SchemaMigrationsEntity's table name
