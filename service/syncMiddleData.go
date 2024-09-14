@@ -40,8 +40,8 @@ var schoolSemMap = map[string]string{
 	"semester_type|1002": "1", // 下学期
 }
 var classTypeMap = map[string]int{
-	"class_category|1001": 0, // 行政班
-	"class_category|1002": 1, // 教学班
+	AdministrativeClass: 0, // 行政班
+	AcademicClass:       1, // 教学班
 }
 
 type SyncMiddleDataService struct{}
