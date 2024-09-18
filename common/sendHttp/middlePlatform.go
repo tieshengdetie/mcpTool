@@ -32,7 +32,7 @@ func (q *MiddlePlatForm) Config(ctx context.Context, urlKey string) (headers map
 	//设置请求头
 	headers = make(map[string]string)
 	config := global.ServerConfig.MiddleWare
-	fullUrl = config.BaseUrl + urlMapping[MiddleUrlType][urlKey]
+	fullUrl = config.BaseUrl + urlMapping[MiddlePlatUrlType][urlKey]
 	return
 }
 

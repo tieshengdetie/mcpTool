@@ -71,3 +71,8 @@ topicUrl: http://dream-question-bank:8992
 
 #学生推荐错题链接
 wrongQuestionUrl: http://ai-learn-pad-svc:80
+
+#学生账号生成
+accountGenerator:
+  baseUrl: https://api.ebag.readboy.com/stuaccountgenerator
+  apiToken: ODRmNThkODFjZGMwNjExNzkxYzQzYmE2

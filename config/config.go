@@ -39,6 +39,7 @@ type ServerConfig struct {
 	TopicUrl          string                  `mapstructure:"topicUrl"`
 	WrongQuestionUrl  string                  `mapstructure:"wrongQuestionUrl"`
 	Kafka             KafkaConfig             `mapstructure:"kafka"`
+	AccountGenerator  AccountGenerator        `mapstructure:"accountGenerator"`
 }
 type KafkaConfig struct {
 	Brokers  string `mapstructure:"brokers"`
@@ -80,4 +81,9 @@ type DreamQuestionBankConfig struct {
 
 type VerifyTokenConfig struct {
 	BaseUrl string `mapstructure:"baseUrl"`
+}
+
+type AccountGenerator struct {
+	BaseUrl  string `mapstructure:"baseUrl"`
+	ApiToken string `mapstructure:"apiToken"`
 }

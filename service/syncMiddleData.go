@@ -5,6 +5,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"dreamEbagCommand/common/kafka/kafkaStruct"
+	"dreamEbagCommand/common/sendHttp"
 	"dreamEbagCommand/global"
 	"dreamEbagCommand/model/dream_model"
 	"dreamEbagCommand/model/middle_model"
@@ -56,7 +57,31 @@ type SyncMiddleDataService struct{}
 //	@param classByte
 //	@return err
 func (s *SyncMiddleDataService) SyncSchool(ctx context.Context, classByte []byte) (err error) {
+	var schoolEvent = kafkaStruct.SchoolEvent{}
+	_ = json.Unmarshal(classByte, &schoolEvent)
+	//学校只更新就行
+	if schoolEvent.Type == Update {
+		for _, school := range schoolEvent.Data {
+			// 验证当前学校在智慧课堂是否存在
+			// 判断学校是否存在
+			var isSchoolExist bool
+			var schoolInfo SchoolMapping
+			isSchoolExist, schoolInfo, err = CheckSchoolExist(strconv.FormatInt(school.SchoolID, 10))
+			if !isSchoolExist {
+				fmt.Printf("当前学校Id(%d)在智慧课堂不存在!\n", school.SchoolID)
+				continue
+			}
+			// 更新学校信息
+			updateSchool := map[string]interface{}{
+				"F_name": school.Name,
+			}
+			err = global.DreamDB.Model(dream_model.RbSchoolEntity{}).Where("F_id = ?", schoolInfo.FSchoolID).Updates(updateSchool).Error
+			if err != nil {
+				log.Printf("更新学校信息失败! err:%v \n", err)
+			}
+		}
 
+	}
 	return
 }
 
@@ -72,17 +97,17 @@ func (s *SyncMiddleDataService) SyncClass(ctx context.Context, classByte []byte)
 	_ = json.Unmarshal(classByte, &classEvent)
 
 	if classEvent.Type == Insert {
-		err = InsertClass(classEvent)
+		err = InsertClass(ctx, classEvent)
 	}
 	if classEvent.Type == Update {
-		err = UpdateClass(classEvent)
+		err = UpdateClass(ctx, classEvent)
 	}
 	return
 
 }
 
 // InsertClass 插入班级
-func InsertClass(classEvent kafkaStruct.ClassEvent) (err error) {
+func InsertClass(ctx context.Context, classEvent kafkaStruct.ClassEvent) (err error) {
 	// 先循环一遍获得学校id和班级id
 	var schoolIds []string
 	var classIds []string
@@ -253,7 +278,7 @@ func InsertClass(classEvent kafkaStruct.ClassEvent) (err error) {
 }
 
 // UpdateClass 更新班级
-func UpdateClass(classEvent kafkaStruct.ClassEvent) (err error) {
+func UpdateClass(ctx context.Context, classEvent kafkaStruct.ClassEvent) (err error) {
 	var newClassData dream_model.RbClassesEntity
 	var newClassMapping dream_model.RbDreamMiddleMappingEntity
 	for key, class := range classEvent.Data {
@@ -381,7 +406,7 @@ func UpdateClass(classEvent kafkaStruct.ClassEvent) (err error) {
 //	@receiver s
 //	@param personByte
 //	@return err
-func (s *SyncMiddleDataService) SyncPerson(personByte []byte) (err error) {
+func (s *SyncMiddleDataService) SyncPerson(ctx context.Context, personByte []byte) (err error) {
 	var personEvent = kafkaStruct.PersonEvent{}
 	_ = json.Unmarshal(personByte, &personEvent)
 	var personIds = make([]int64, len(personEvent.Data))
@@ -398,14 +423,14 @@ func (s *SyncMiddleDataService) SyncPerson(personByte []byte) (err error) {
 		return
 	}
 	if isTeacherExsit && personEvent.Type == Insert {
-		err = InsertTeacher(personEvent, teacherSchoolMap, teacherSchoolIds)
+		err = InsertTeacher(ctx, personEvent, teacherSchoolMap, teacherSchoolIds)
 		if err != nil {
 			return err
 		}
 		return
 	}
 	if isTeacherExsit && personEvent.Type == Update {
-		err = UpdateTeacher(personEvent)
+		err = UpdateTeacher(ctx, personEvent)
 		if err != nil {
 			return err
 		}
@@ -418,14 +443,14 @@ func (s *SyncMiddleDataService) SyncPerson(personByte []byte) (err error) {
 	isStudentExsit, studentSchoolMap, studentSchoolIds, err = GetStudentSchoolsFromMiddle(personIds)
 
 	if isStudentExsit && personEvent.Type == Insert {
-		err = InsertStudent(personEvent, studentSchoolMap, studentSchoolIds)
+		err = InsertStudent(ctx, personEvent, studentSchoolMap, studentSchoolIds)
 		if err != nil {
 			return err
 		}
 		return
 	}
 	if isStudentExsit && personEvent.Type == Update {
-		err = UpdateStudent(personEvent, studentSchoolMap, studentSchoolIds)
+		err = UpdateStudent(ctx, personEvent)
 		if err != nil {
 			return err
 		}
@@ -435,19 +460,8 @@ func (s *SyncMiddleDataService) SyncPerson(personByte []byte) (err error) {
 	return
 }
 
-// InsertStudent 插入学生
-func InsertStudent(personEvent kafkaStruct.PersonEvent, studentSchoolMap map[int64]middle_model.SchoolClassStudentContact, schoolIds []string) (err error) {
-
-	return
-}
-
-// UpdateStudent 更新学生
-func UpdateStudent(personEvent kafkaStruct.PersonEvent, studentSchoolMap map[int64]middle_model.SchoolClassStudentContact, schoolIds []string) (err error) {
-	return
-}
-
 // InsertTeacher 插入老师
-func InsertTeacher(personEvent kafkaStruct.PersonEvent, teacherSchoolMap map[int64]middle_model.OrganizationPersonContact, schoolIds []string) (err error) {
+func InsertTeacher(ctx context.Context, personEvent kafkaStruct.PersonEvent, teacherSchoolMap map[int64]middle_model.OrganizationPersonContact, schoolIds []string) (err error) {
 	var personIds []string
 	for _, personF := range personEvent.Data {
 		personIds = append(personIds, strconv.FormatInt(personF.PersonId, 10))
@@ -543,7 +557,7 @@ func InsertTeacher(personEvent kafkaStruct.PersonEvent, teacherSchoolMap map[int
 			IsMiddle:     1,
 		})
 		newTeacherPopData = append(newTeacherPopData, dream_model.RbTeacherPropEntity{
-			FTeacherID:      teacherId,
+			FTeacherID:      strUuid,
 			FType:           1,
 			FCreateDatetime: now,
 			FModifyDatetime: now,
@@ -611,7 +625,7 @@ func InsertTeacher(personEvent kafkaStruct.PersonEvent, teacherSchoolMap map[int
 }
 
 // UpdateTeacher 更新老师
-func UpdateTeacher(personEvent kafkaStruct.PersonEvent) (err error) {
+func UpdateTeacher(ctx context.Context, personEvent kafkaStruct.PersonEvent) (err error) {
 	var newTeacherData dream_model.RbUserEntity
 	var newTeacherPopData dream_model.RbTeacherPropEntity
 	var newTeacherClassData = make([]dream_model.RbClassteacherEntity, 0)
@@ -640,7 +654,7 @@ func UpdateTeacher(personEvent kafkaStruct.PersonEvent) (err error) {
 		var currentTerm dream_model.RbTermEntity
 		currentTerm, err = GetTermBySchoolId(schoolInfo.FSchoolID)
 		if err != nil {
-			log.Printf("当前学校Id(%d) 查询学期数据失败！ %s\n", schoolInfo.FSchoolID, err)
+			log.Printf("当前学校Id(%s) 查询学期数据失败！ %s\n", schoolInfo.FSchoolID, err)
 			continue
 		}
 		// 查询这个老师在智慧课堂是否存在
@@ -703,7 +717,7 @@ func UpdateTeacher(personEvent kafkaStruct.PersonEvent) (err error) {
 				IsMiddle:     1,
 			}
 			newTeacherPopData = dream_model.RbTeacherPropEntity{
-				FTeacherID:      teacherId,
+				FTeacherID:      strUuid,
 				FType:           1,
 				FCreateDatetime: now,
 				FModifyDatetime: now,
@@ -760,6 +774,288 @@ func UpdateTeacher(personEvent kafkaStruct.PersonEvent) (err error) {
 	}
 	return
 }
+
+// InsertStudent 插入学生
+func InsertStudent(ctx context.Context, personEvent kafkaStruct.PersonEvent, studentSchoolMap map[int64]middle_model.SchoolClassStudentContact, schoolIds []string) (err error) {
+	var personIds []string
+	for _, personF := range personEvent.Data {
+		personIds = append(personIds, strconv.FormatInt(personF.PersonId, 10))
+	}
+	// 判断学校在智慧课堂是否存在
+	var dreamSchoolIds []string
+	var schoolInfoMap map[string]SchoolMapping // 智慧课堂学校id和学校映射关系
+	var studentMappingInfo map[string]middle_model.SyncExternalData
+	// 查询中台映射表判断老师是否在智慧课堂已经存在了
+	studentMappingInfo, err = CheckDreamIdFromMiddle(personIds, TypeStudent)
+	if err != nil {
+		log.Printf("从中台映射表批量查询学生失败！%s\n", err.Error())
+	}
+	// 中台的学校id转换成智慧课堂的id了
+	schoolInfoMap, dreamSchoolIds, err = CheckSchoolsExist(schoolIds)
+	if err != nil {
+		log.Printf("批量查询智慧课堂学校失败！%s\n", err.Error())
+		return
+	}
+	if len(dreamSchoolIds) == 0 {
+		log.Printf("学生所对应的学校在智慧课堂还不存在，不能处理！\n")
+		return
+	}
+	// 批量查询学期信息
+	var schoolTermMap = map[string]dream_model.RbTermEntity{} //智慧课堂学期
+	schoolTermMap, err = GetTermBySchoolIds(dreamSchoolIds)
+	if err != nil {
+		log.Printf("批量查询智慧课堂学期失败！%s\n", err.Error())
+		return
+	}
+	var newStudentData = make([]dream_model.RbStudentEntity, 0)
+	var NewCreateStuData = make([]dream_model.RbStudentEntity, 0)
+	var newStudentPopData = make([]dream_model.RbStudentPropEntity, 0)
+	var newStudentCourseData = make([]dream_model.RbStudentCourseEntity, 0)
+	var newStudentMapping = make([]dream_model.RbDreamMiddleMappingEntity, 0)
+	studentCardNumberList := make(map[string]string) // key: studentId value: cardNumber 身份证号
+	for _, person := range personEvent.Data {
+		// 判断老师是否在智慧课堂已经存在了
+		_, personOk := studentMappingInfo[strconv.FormatInt(person.PersonId, 10)]
+		if personOk {
+			fmt.Printf("该学生(Id:%d,Name:%s) 在中台映射表中存在智慧课堂的id,不用处理了！\n", person.PersonId, person.Username)
+			continue
+		}
+		// 判断学校
+		studentMiddleSchoolId := studentSchoolMap[person.PersonId].SchoolId
+		studentMiddleClassId := studentSchoolMap[person.PersonId].ClassId
+		stringStudentMiddleSchoolId := strconv.FormatInt(studentMiddleSchoolId, 10)
+		stringStudentMiddleClassId := strconv.FormatInt(studentMiddleClassId, 10)
+		studentDreamSchool, schoolOk := schoolInfoMap[stringStudentMiddleSchoolId]
+
+		if !schoolOk {
+			fmt.Printf("该学生(Id:%d,Name:%s) 对应的学校(Id:%d) 在智慧课堂不存在,不处理该老师了！\n", person.PersonId, person.Username, studentMiddleSchoolId)
+			continue
+		}
+		// 当前学期
+		currentTerm, termOk := schoolTermMap[studentDreamSchool.FSchoolID]
+		if !termOk {
+			fmt.Printf("当前学校Id(%s)没有学期信息,不能处理该老师(Id:%d,Name:%s)！\n", studentDreamSchool.FSchoolID, person.PersonId, person.Username)
+			continue
+		}
+		// 获取中台班级的年级
+		var studentMiddleClass StudentClassMiddle
+		studentMiddleClass, err = GetStudentClassFromMiddle(stringStudentMiddleClassId)
+		if err != nil {
+			log.Printf("查询该学生(Id:%d,Name:%s)中台班级(班级Id:%s)失败！%s\n", person.PersonId, person.Username, stringStudentMiddleSchoolId, err.Error())
+			continue
+		}
+		// 将中台班级id转换成智慧课堂班级id
+		var isClassExist bool
+		var studentDreamClass dream_model.RbDreamMiddleMappingEntity
+		isClassExist, studentDreamClass, err = GetDreamIdFromDream(stringStudentMiddleClassId, TypeClass)
+		if err != nil {
+			log.Printf("查询该学生(Id:%d,Name:%s)智慧课堂班级(班级Id:%s)失败！%s\n", person.PersonId, person.Username, stringStudentMiddleSchoolId, err.Error())
+			continue
+		}
+		if !isClassExist {
+			log.Printf("查询该学生(Id:%d,Name:%s)所在班级(班级Id:%s)在智慧课堂不存在,不能处理该学！\n", person.PersonId, person.Username, stringStudentMiddleSchoolId)
+			continue
+		}
+		var active, client, paid int64
+		var dl time.Time
+		active, dl, client, paid, err = AutoActiveProc(studentDreamSchool)
+		if err != nil {
+			log.Printf("id为 %s 的学校 检查自动激活失败！%s\n", studentDreamSchool.FSchoolID, err.Error())
+			continue
+		}
+		gender := ConvertSexCodeInt(person.SexCode)
+		grade := ConvertGradeCodeInt(studentMiddleClass.GradeCode)
+		now := GetNow()
+		strStudentId := genUuid()
+		studentId := currentTerm.FFlag + strStudentId
+		newStudentData = append(newStudentData, dream_model.RbStudentEntity{
+			ID:              studentId,
+			Account:         "", // 暂定为空，后续补充
+			Passwd:          encryptPassword(DefaultPassword),
+			Name:            person.Username,
+			Gender:          gender,
+			Avatar:          "",
+			SchoolID:        studentDreamSchool.FSchoolID,
+			GradeID:         strconv.FormatInt(grade, 10),
+			ClassID:         currentTerm.FFlag + studentDreamClass.DreamID,
+			NO:              "", // 暂定为空，后续补充
+			Phone:           "",
+			RawAccount:      0, // 暂定为空，后续补充
+			Nickname:        GenStuNicknameByName(person.Username),
+			NicknamePersist: 0,
+			Created:         now.Unix(),
+			Isdel:           0,
+			Islegacy:        0,
+			IsMiddle:        1,
+			MiddleID:        strconv.FormatInt(person.PersonId, 10),
+		})
+
+		newStudentPopData = append(newStudentPopData, dream_model.RbStudentPropEntity{
+			FStudentID:      strStudentId,
+			FClient:         client,
+			FPaid:           paid,
+			FActive:         active,
+			FSn:             "",
+			FDeadline:       dl,
+			FCreateDatetime: now,
+			FModifyDatetime: now,
+		})
+		newStudentMapping = append(newStudentMapping, dream_model.RbDreamMiddleMappingEntity{
+			DreamID:  strStudentId,
+			MiddleID: strconv.FormatInt(person.PersonId, 10),
+			SchoolID: studentDreamSchool.FSchoolID,
+			Type:     TypeStudent,
+		})
+		studentCardNumberList[studentId] = person.CardNumber
+
+	}
+	// 统计各个学校的id 和出现的次数（为了批量获取学号做准备）
+	schoolIdCountMap := make(map[string]int)
+	newSchoolDataMap := make(map[string][]dream_model.RbStudentEntity)
+	for _, studentI := range newStudentData {
+		schoolIdCountMap[studentI.SchoolID]++
+		newSchoolDataMap[studentI.SchoolID] = append(newSchoolDataMap[studentI.SchoolID], studentI)
+
+	}
+	var schoolIdIndex int = 0
+	for schoolId, total := range schoolIdCountMap {
+		schoolIdIndex++
+		var newAccounts []int64
+		var AccountGenerator sendHttp.AccountGenerator
+		_, newAccounts, err = AccountGenerator.StudentAccountGenerator(ctx, schoolId, total)
+		if nil != err {
+			log.Printf("获取学生账号失败！%s\n", err.Error())
+			return
+		}
+		// 获取当前时间戳
+		timestamp := time.Now().Unix()
+		// 将时间戳转换为字符串
+		timestampStr := strconv.FormatInt(timestamp, 10)
+		// 获取后五位数字
+		lastFive := timestampStr[len(timestampStr)-5:]
+		now := GetNow()
+		num, _ := strconv.Atoi(lastFive)
+		for i, creatStudentI := range newSchoolDataMap[schoolId] {
+			noInt := (num+schoolIdIndex)*10000 + i
+			creatStudentI.NO = strconv.Itoa(int(noInt))
+			creatStudentI.Account = strconv.Itoa(int(newAccounts[i]))
+			creatStudentI.RawAccount = rawAccount(newAccounts[i])
+			NewCreateStuData = append(NewCreateStuData, creatStudentI)
+
+			gradeInt, _ := strconv.ParseInt(creatStudentI.GradeID, 10, 64)
+			newStudentCourseData = append(newStudentCourseData, dream_model.RbStudentCourseEntity{
+				ID:             creatStudentI.ID,
+				SchoolID:       schoolId,
+				ClassID:        creatStudentI.ClassID,
+				GradeID:        gradeInt,
+				CourseType:     0, // 默认为0
+				Courses:        "[]",
+				IdentityNumber: studentCardNumberList[creatStudentI.ID],
+				ExamNum:        creatStudentI.NO,
+				Created:        now.Unix(),
+				Isdel:          0,
+			})
+		}
+
+	}
+	tx := global.DreamDB.Begin()
+	if len(NewCreateStuData) > 0 {
+		if err = tx.Create(NewCreateStuData).Error; err != nil {
+			tx.Rollback()
+			log.Printf("批量创建学生记录失败：%s", err)
+			return
+		}
+	}
+	if len(newStudentCourseData) > 0 {
+		if err = tx.Create(newStudentCourseData).Error; err != nil {
+			tx.Rollback()
+			log.Printf("批量创建学生课程记录失败：%s", err)
+		}
+	}
+	if len(newStudentPopData) > 0 {
+		if err = tx.Create(newStudentPopData).Error; err != nil {
+			tx.Rollback()
+			log.Printf("批量创建学生pop记录失败：%s", err)
+			return
+		}
+	}
+	if len(newStudentMapping) > 0 {
+		if err = tx.Create(newStudentMapping).Error; err != nil {
+			tx.Rollback()
+			log.Printf("批量创建学生映射记录失败：%s", err)
+			return
+		}
+	}
+	tx.Commit()
+
+	return
+}
+
+// UpdateStudent 更新学生
+func UpdateStudent(ctx context.Context, personEvent kafkaStruct.PersonEvent) (err error) {
+
+	for key, person := range personEvent.Data {
+		// 查询当前人的中台学校id
+		var studentMiddleSchool middle_model.SchoolClassStudentContact
+		studentMiddleSchool, err = GetStudentSchoolFromMiddle(person.PersonId)
+		if err != nil {
+			log.Printf("查询当前学生(Id:%d,Name:%s)所对应的学校失败！\n", person.PersonId, person.Username)
+			continue
+		}
+		if studentMiddleSchool.SchoolId == 0 {
+			fmt.Printf("当前学生(Id:%d,Name:%s)所对应的学校不存在,不能处理该老师！\n", person.PersonId, person.Username)
+			continue
+		}
+		// 判断学校是否存在
+		var isSchoolExsit bool
+		var schoolInfo SchoolMapping
+		isSchoolExsit, schoolInfo, err = CheckSchoolExist(strconv.FormatInt(studentMiddleSchool.SchoolId, 10))
+		if !isSchoolExsit {
+			fmt.Printf("当前学校Id(%d)在智慧课堂不存在,不能处理该学生(Id:%d,Name:%s)！\n", studentMiddleSchool.SchoolId, person.PersonId, person.Username)
+			continue
+		}
+		// 获取当前学校的学期
+		var currentTerm dream_model.RbTermEntity
+		currentTerm, err = GetTermBySchoolId(schoolInfo.FSchoolID)
+		if err != nil {
+			log.Printf("当前学校Id(%s) 查询学期数据失败！ %s\n", schoolInfo.FSchoolID, err)
+			continue
+		}
+		// 查询这个老师在智慧课堂是否存在
+		var isStudentExist bool
+		var studentMappingInfo dream_model.RbDreamMiddleMappingEntity
+		isStudentExist, studentMappingInfo, err = GetDreamIdFromDream(strconv.FormatInt(person.PersonId, 10), TypeStudent)
+		if err != nil {
+			log.Printf("查询当前学生(Id:%d,Name:%s)在智慧课堂是否存在失败%s！\n", person.PersonId, person.Username, err.Error())
+			continue
+		}
+		if isStudentExist {
+			// 如果存在，则更新
+			studentId := currentTerm.FFlag + studentMappingInfo.DreamID
+			updateStudent := map[string]interface{}{
+				"name": person.Username,
+			}
+			err = global.DreamDB.Model(dream_model.RbStudentEntity{}).Where("id = ?", studentId).Updates(updateStudent).Error
+			if err != nil {
+				log.Printf("更新学生(Id:%d,Name:%s)失败！%s \n", person.PersonId, person.Username, err.Error())
+				continue
+			}
+			if personEvent.Old[key].CardNumber != person.CardNumber {
+				// 更新课程表中的身份证号
+				updateStudentCourse := map[string]interface{}{
+					"identityNumber": person.CardNumber,
+				}
+				err = global.DreamDB.Model(dream_model.RbStudentCourseEntity{}).Where("id = ?", studentId).Updates(updateStudentCourse).Error
+				if err != nil {
+					log.Printf("更新学生课程(Id:%d,Name:%s)失败！%s \n", person.PersonId, person.Username, err.Error())
+					continue
+				}
+			}
+		}
+	}
+	return
+}
+
 func (s *SyncMiddleDataService) SyncTeacher() {
 
 }
@@ -805,7 +1101,7 @@ func GetStudentSchoolsFromMiddle(personIds []int64) (bool, map[int64]middle_mode
 	var middleSchoolInfo = make([]middle_model.SchoolClassStudentContact, 0)
 	var middleSchoolMap = make(map[int64]middle_model.SchoolClassStudentContact)
 	var schoolIds = make([]string, 0)
-	err = global.MiddleDB.Model(middle_model.SchoolClassStudentContact{}).Where("student_id IN (?)", personIds).Find(&middleSchoolInfo).Error
+	err = global.MiddleDB.Model(middle_model.SchoolClassStudentContact{}).Where("student_id IN (?) AND status = 1", personIds).Find(&middleSchoolInfo).Error
 	if err != nil {
 		return false, nil, nil, err
 	}
@@ -817,6 +1113,15 @@ func GetStudentSchoolsFromMiddle(personIds []int64) (bool, map[int64]middle_mode
 
 	}
 	return len(middleSchoolInfo) > 0, middleSchoolMap, schoolIds, nil
+}
+func GetStudentSchoolFromMiddle(personId int64) (middle_model.SchoolClassStudentContact, error) {
+	var err error
+	var middleSchoolInfo middle_model.SchoolClassStudentContact
+	err = global.MiddleDB.Model(middle_model.SchoolClassStudentContact{}).Where("student_id = ? AND status = 1", personId).Scan(&middleSchoolInfo).Error
+	if err != nil {
+		return middleSchoolInfo, err
+	}
+	return middleSchoolInfo, nil
 }
 
 func GetMiddleGradeByGradeId(gradeId int64) (middle_model.SchoolGrade, error) {
@@ -862,7 +1167,7 @@ func GetTeacherClassesFromMiddle(teacherId string) ([]TeacherClassMiddle, []stri
 		Select("a.teacher_id,a.class_id,c.grade_id,c.grade_code,b.subject_code").
 		Joins("left join t_school_class as b on a.class_id = b.class_id").
 		Joins("left join t_school_grade as c on b.grade_id = c.grade_id").
-		Where("teacher_id = ? AND status = 1", teacherId).Find(&middleTeacherClassInfo).Error
+		Where("a.teacher_id = ? AND a.status = 1", teacherId).Find(&middleTeacherClassInfo).Error
 	if err != nil {
 		return nil, nil, err
 	}
@@ -873,6 +1178,25 @@ func GetTeacherClassesFromMiddle(teacherId string) ([]TeacherClassMiddle, []stri
 		}
 	}
 	return middleTeacherClassInfo, classIds, nil
+}
+
+type StudentClassMiddle struct {
+	ClassId   int64  `json:"class_id"`
+	GradeId   int64  `json:"grade_id"`
+	GradeCode string `json:"grade_code"`
+}
+
+func GetStudentClassFromMiddle(classId string) (StudentClassMiddle, error) {
+	var err error
+	var middleStudentClassInfo StudentClassMiddle
+	err = global.MiddleDB.Table("t_school_class as a").
+		Select("a.class_id,a.grade_id,b.grade_code").
+		Joins("left join t_school_grade as b on a.grade_id = b.grade_id").
+		Where("a.class_id = ?", classId).Scan(&middleStudentClassInfo).Error
+	if err != nil {
+		return middleStudentClassInfo, err
+	}
+	return middleStudentClassInfo, nil
 }
 
 // 从中台映射表中查询是否存在智慧课堂的id
@@ -1020,7 +1344,107 @@ func GetTermBySchoolIds(schoolIds []string) (map[string]dream_model.RbTermEntity
 	return termInfoMap, nil
 }
 
+// 获取单个学校学生人数
+func GetStudentNumBySchool(schoolId string) (int64, error) {
+	// 学生人数
+	var stuNum int64
+	err := global.DreamDB.Model(dream_model.RbStudentEntity{}).Where("schoolId = ? AND isdel = 0 AND islegacy = 0").Count(&stuNum).Error
+	if nil != err {
+		return 0, err
+	}
+
+	return stuNum, nil
+}
+
+const (
+	STUDENT_ACCOUNT_CLIENT_EBAG        = 1 // 平板类型：电子书包平板
+	STUDENT_ACCOUNT_CLIENT_READBOY     = 2 // 平板类型：读书郎平板
+	STUDENT_ACCOUNT_CLIENT_THIRD_PARTY = 3 // 平板类型：第三方平板
+
+	STUDENT_ACCOUNT_PAID   = 1 // 学生账号付费状态：已付费
+	STUDENT_ACCOUNT_UNPAID = 2 // 学生账号付费状态：未付费（体验）
+
+	STUDENT_ACCOUNT_ACTIVE   = 1 // 学生账号激活状态：已激活
+	STUDENT_ACCOUNT_INACTIVE = 2 // 学生账号激活状态：未激活
+
+	COURSE_TYPE_NONE    = 0 // 选修类别：无
+	COURSE_TYPE_PHYSICS = 1 // 选修类别：物理类
+	COURSE_TYPE_HISTORY = 2 // 选修类别：历史类
+)
+
+func AutoActiveProc(sch SchoolMapping) (active int64, dl time.Time, client int64, paid int64, err error) {
+	// 当前学生数量（包含已创建但未激活账号，有建号需求优先处理已存在账号）
+	existNum, err := GetStudentNumBySchool(sch.FSchoolID)
+	if nil != err {
+		return
+	}
+	now := GetNow()
+
+	// 默认学生账号属性
+	client = STUDENT_ACCOUNT_CLIENT_EBAG
+	paid = STUDENT_ACCOUNT_UNPAID
+	active = STUDENT_ACCOUNT_INACTIVE
+	dl = now
+	is := func(val int64, cols []int64) bool {
+		for _, col := range cols {
+			if val == col {
+				return true
+			}
+		}
+		return false
+	}
+
+	if sch.FAutoActiveNum > existNum {
+		paid = STUDENT_ACCOUNT_PAID
+		active = STUDENT_ACCOUNT_ACTIVE
+		dl = now.AddDate(6, 0, 0) // 自动激活账号默认截止日期六年
+
+		if !sch.FAutoActiveDeadline.IsZero() {
+			dl = sch.FAutoActiveDeadline
+		}
+		if is(sch.FAutoStudentClient, []int64{
+			STUDENT_ACCOUNT_CLIENT_EBAG,
+			STUDENT_ACCOUNT_CLIENT_READBOY,
+			STUDENT_ACCOUNT_CLIENT_THIRD_PARTY}) {
+			client = sch.FAutoStudentClient
+		}
+		if is(sch.FAutoStudentPaid, []int64{
+			STUDENT_ACCOUNT_PAID,
+			STUDENT_ACCOUNT_UNPAID,
+		}) {
+			paid = sch.FAutoStudentPaid
+		}
+	}
+	return
+}
+
 /**********************************************************工具方法**************************************************************/
+
+const (
+	// 账号基数
+	accountBase = 100000
+	// 账号异或秘钥
+	accountCipher = 0x640edf50
+)
+
+// 根据账号获取原始账号基数
+func rawAccount(account int64) int64 {
+	return (account ^ accountCipher) - accountBase
+}
+
+// 根据学生姓名生成昵称
+func GenStuNicknameByName(name string) string {
+	nickname := []rune(name)
+	maxLen := 8 // 纯英文昵称保留8位
+	if regexp.MustCompile(`[^a-zA-Z]+`).MatchString(name) {
+		maxLen = 4 // 其他昵称长度4位
+	}
+
+	if maxLen < len(nickname) {
+		nickname = nickname[:maxLen]
+	}
+	return string(nickname)
+}
 
 // 去除id前缀
 

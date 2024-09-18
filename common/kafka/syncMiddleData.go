@@ -24,31 +24,39 @@ const (
 )
 
 func (h *syncMiddleData) HandleMessage(msg kafka.Message) {
-	fmt.Printf("----开始消费----\r\n")
-	fmt.Printf("接收到的消息: %s\r\n", string(msg.Value))
+	fmt.Printf("----开始消费---- \n")
+	fmt.Printf("接收到的消息: %s \n", string(msg.Value))
 	// 在这里处理业务逻辑
 	var commonResp = kafkaStruct.CommonResp{}
 	var err error
 	err = json.Unmarshal(msg.Value, &commonResp)
 	if err != nil {
-		log.Printf("解析消息出错%s\r\n", err)
+		log.Printf("解析消息出错%s \n", err)
 	}
 	var ctx = context.Background()
 	var syncService = service.SyncMiddleDataService{}
 	switch commonResp.Table {
 	case OrganizationSchool:
 		{
+			err = syncService.SyncSchool(ctx, msg.Value)
+			if err != nil {
+				log.Printf("处理%s数据出错%s \n", OrganizationSchool, err)
+			}
 		}
 	case SchoolClass:
 		{
 			err = syncService.SyncClass(ctx, msg.Value)
 			if err != nil {
-				log.Printf("处理数据出错%s\r\n", err)
+				log.Printf("处理%s数据出错%s \n", SchoolClass, err)
 			}
 		}
 	case Person:
 		{
-			syncService.SyncPerson(msg.Value)
+			err = syncService.SyncPerson(ctx, msg.Value)
+			if err != nil {
+				log.Printf("处理%s数据出错%s \n", Person, err)
+				return
+			}
 		}
 	case SchoolClassStudentContact:
 		{
