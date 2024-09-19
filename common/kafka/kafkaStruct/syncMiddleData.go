@@ -67,7 +67,7 @@ type ClassEvent struct {
 type Person struct {
 	CreatedAt    string `json:"created_at"`
 	UpdatedAt    string `json:"updated_at"`
-	PersonId     int64  `json:"person_id"`
+	PersonId     string `json:"person_id"`
 	Username     string `json:"username"`
 	SexCode      string `json:"sex_code"`
 	Phone        string `json:"phone"`

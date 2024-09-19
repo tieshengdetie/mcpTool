@@ -35,6 +35,7 @@ func (h *syncMiddleData) HandleMessage(msg kafka.Message) {
 	}
 	var ctx = context.Background()
 	var syncService = service.SyncMiddleDataService{}
+
 	switch commonResp.Table {
 	case OrganizationSchool:
 		{
