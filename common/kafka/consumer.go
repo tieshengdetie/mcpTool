@@ -139,7 +139,7 @@ func (k *Consumer) StartConsumingWithHandlers(ctx context.Context, handlers map[
 				if handler, ok := handlers[msg.Topic]; ok {
 					handler.HandleMessage(msg)
 				} else {
-					log.Printf("No handler found for topic: %s", msg.Topic)
+					log.Printf("没有找到当前topic对应的处理方法！: %s", msg.Topic)
 				}
 			}
 		}(reader)

@@ -66,7 +66,7 @@ func (h *syncMiddleData) HandleMessage(msg kafka.Message) {
 		}
 
 	}
-	fmt.Printf("----消费完毕----\r\n")
+	fmt.Printf("----消费完毕----\n")
 }
 
 func init() {
