@@ -36,7 +36,7 @@ func main() {
 	//initialize.InitMongo()
 	//initialize.InitRedisDb()
 	//初始化自定义校验器
-	initialize.InitValidate()
+	//initialize.InitValidate()
 	//2.初始化路由
 	router := initialize.Routers()
 
