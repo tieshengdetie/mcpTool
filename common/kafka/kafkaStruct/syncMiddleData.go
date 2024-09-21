@@ -79,3 +79,36 @@ type PersonEvent struct {
 	Old  []Person `json:"old"`
 	CommonResp
 }
+
+type SchoolClassStudent struct {
+	CreatedAt string `json:"created_at"`
+	UpdatedAt string `json:"updated_at"`
+	SchoolId  string `json:"school_id"`
+	ClassId   string `json:"class_id"`
+	StudentId string `json:"student_id"`
+	Status    string `json:"status"`
+	RecordId  string `json:"record_id"`
+}
+
+type SchoolClassStudentEvent struct {
+	Data []SchoolClassStudent `json:"data"`
+	Old  []SchoolClassStudent `json:"old"`
+	CommonResp
+}
+
+type SchoolClassTeacher struct {
+	CreatedAt   string `json:"created_at"`
+	UpdatedAt   string `json:"updated_at"`
+	SchoolId    string `json:"school_id"`
+	TeacherId   string `json:"teacher_id"`
+	SubjectCode string `json:"subject_code"`
+	ClassId     string `json:"class_id"`
+	Status      string `json:"status"`
+	RecordId    string `json:"record_id"`
+}
+
+type SchoolClassTeacherEvent struct {
+	Data []SchoolClassTeacher `json:"data"`
+	Old  []SchoolClassTeacher `json:"old"`
+	CommonResp
+}
