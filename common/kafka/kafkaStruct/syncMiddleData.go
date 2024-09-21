@@ -1,7 +1,5 @@
 package kafkaStruct
 
-import "time"
-
 type CommonResp struct {
 	Database  string            `json:"database"`
 	Es        int64             `json:"es"`
@@ -16,23 +14,23 @@ type CommonResp struct {
 	Type      string            `json:"type"`
 }
 type OrganizationSchool struct {
-	CreatedAt         time.Time `json:"created_at"`
-	UpdatedAt         time.Time `json:"updated_at"`
-	DeletedAt         time.Time `json:"deleted_at,omitempty"`
-	SchoolID          int64     `json:"school_id"`
-	Name              string    `json:"name"`
-	ExternalID        string    `json:"external_id"`
-	OrgCode           string    `json:"org_code"`
-	Address           string    `json:"address"`
-	AreaName          string    `json:"area_name"`
-	AreaID            string    `json:"area_id"`
-	StreetName        string    `json:"street_name"`
-	ProvinceName      string    `json:"province_name"`
-	ProvinceID        string    `json:"province_id"`
-	CityName          string    `json:"city_name"`
-	CityID            string    `json:"city_id"`
-	OrganizedTypeCode string    `json:"organized_type_code"`
-	TeachingTypeCode  string    `json:"teaching_type_code"`
+	CreatedAt         string `json:"created_at"`
+	UpdatedAt         string `json:"updated_at"`
+	DeletedAt         string `json:"deleted_at,omitempty"`
+	SchoolID          string `json:"school_id"`
+	Name              string `json:"name"`
+	ExternalID        string `json:"external_id"`
+	OrgCode           string `json:"org_code"`
+	Address           string `json:"address"`
+	AreaName          string `json:"area_name"`
+	AreaID            string `json:"area_id"`
+	StreetName        string `json:"street_name"`
+	ProvinceName      string `json:"province_name"`
+	ProvinceID        string `json:"province_id"`
+	CityName          string `json:"city_name"`
+	CityID            string `json:"city_id"`
+	OrganizedTypeCode string `json:"organized_type_code"`
+	TeachingTypeCode  string `json:"teaching_type_code"`
 }
 
 type SchoolEvent struct {
@@ -42,22 +40,22 @@ type SchoolEvent struct {
 }
 
 type SchoolClass struct {
-	CreatedAt        time.Time `json:"created_at"`
-	UpdatedAt        time.Time `json:"updated_at"`
-	DeletedAt        time.Time `json:"deleted_at,omitempty"`
-	ClassID          int64     `json:"class_id"`
-	Name             string    `json:"name"`
-	YearOfEnrollment int       `json:"year_of_enrollment"`
-	AcademyID        int64     `json:"academy_id"`
-	SpecialtyID      int64     `json:"specialty_id"`
-	GradeID          int64     `json:"grade_id"`
-	SemesterID       int64     `json:"semester_id"`
-	Graduated        string    `json:"graduated"`
-	SchoolID         int64     `json:"school_id"`
-	ClassType        string    `json:"class_type"`
-	Members          int64     `json:"members"`
-	TeacherID        int64     `json:"teacher_id"`
-	ExternalID       string    `json:"external_id"`
+	CreatedAt        string `json:"created_at"`
+	UpdatedAt        string `json:"updated_at"`
+	DeletedAt        string `json:"deleted_at,omitempty"`
+	ClassID          string `json:"class_id"`
+	Name             string `json:"name"`
+	YearOfEnrollment string `json:"year_of_enrollment"`
+	AcademyID        string `json:"academy_id"`
+	SpecialtyID      string `json:"specialty_id"`
+	GradeID          string `json:"grade_id"`
+	SemesterID       string `json:"semester_id"`
+	Graduated        string `json:"graduated"`
+	SchoolID         string `json:"school_id"`
+	ClassType        string `json:"class_type"`
+	Members          string `json:"members"`
+	TeacherID        string `json:"teacher_id"`
+	ExternalID       string `json:"external_id"`
 }
 type ClassEvent struct {
 	Data []SchoolClass `json:"data"`
@@ -74,7 +72,7 @@ type Person struct {
 	CardTypeCode string `json:"card_type_code"`
 	CardNumber   string `json:"card_number"`
 	ExternalId   string `json:"external_id"`
-	Status       int8   `json:"status"`
+	Status       string `json:"status"`
 }
 type PersonEvent struct {
 	Data []Person `json:"data"`
