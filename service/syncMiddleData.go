@@ -1404,13 +1404,13 @@ func InsertSchoolClassTeacher(ctx context.Context, schoolClassTeacherEvent kafka
 		gardeId := strconv.Itoa(int(ConvertGradeCodeInt(classGradeMiddle.GradeCode)))
 		// 查询该关联关系在智慧课堂是否存在
 		var isTeacherClassIsExist bool
-		isTeacherClassIsExist, err = CheckTeacherClassIsExist(dreamClassId, dreamTeacherId, subjectId, gardeId)
+		isTeacherClassIsExist, _, err = CheckTeacherClassIsExist(dreamClassId, dreamTeacherId, subjectId, gardeId)
 		if err != nil {
 			log.Printf("从智慧课堂查询老师(Id:%s)和班级(Id:%s)的关联关系失败！%s \n", dreamTeacherId, dreamClassId, err.Error())
 			continue
 		}
 		if isTeacherClassIsExist {
-			log.Printf("智慧课堂查询老师(Id:%s)和班级(Id:%s)的关联关系已经存在,不用处理了！\n", dreamTeacherId, dreamClassId)
+			log.Printf("从智慧课堂查询老师(Id:%s)和班级(Id:%s)的关联关系已经存在,不用处理了！\n", dreamTeacherId, dreamClassId)
 			continue
 		}
 		// 构造插入数据
@@ -1436,13 +1436,14 @@ func InsertSchoolClassTeacher(ctx context.Context, schoolClassTeacherEvent kafka
 
 }
 func UpdateSchoolClassTeacher(ctx context.Context, schoolClassTeacherEvent kafkaStruct.SchoolClassTeacherEvent) (err error) {
-	for _, schoolClassTeacher := range schoolClassTeacherEvent.Data {
+	var newTeacherClassData dream_model.RbClassteacherEntity
+	for key, schoolClassTeacher := range schoolClassTeacherEvent.Data {
 		// 先验证学校是否在智慧课堂存在
 		var isSchoolExist bool
 		var schoolInfo SchoolMapping
 		isSchoolExist, schoolInfo, err = CheckSchoolExist(schoolClassTeacher.SchoolId)
 		if !isSchoolExist {
-			fmt.Printf("当前学校Id(%s)在智慧课堂不存在,不能处理该关联数据！ERR:%s \n", schoolClassTeacher.SchoolId, err.Error())
+			fmt.Printf("当前学校Id(%s)在智慧课堂不存在,不能处理该关联数据！ \n", schoolClassTeacher.SchoolId)
 			continue
 		}
 		// 获取当前学期
@@ -1457,7 +1458,7 @@ func UpdateSchoolClassTeacher(ctx context.Context, schoolClassTeacherEvent kafka
 		var teacherMappingInfo dream_model.RbDreamMiddleMappingEntity
 		isTeacherExist, teacherMappingInfo, err = GetDreamIdFromDream(schoolClassTeacher.TeacherId, TypeTeacher)
 		if !isTeacherExist {
-			log.Printf("该老师(Id:%s)在智慧课堂不存在,不能处理该关联数据！ERR:%s \n", schoolClassTeacher.TeacherId, err.Error())
+			log.Printf("该老师(Id:%s)在智慧课堂不存在,不能处理该关联数据！ \n", schoolClassTeacher.TeacherId)
 			continue
 		}
 		// 判断班级是否在智慧课堂存在
@@ -1481,16 +1482,51 @@ func UpdateSchoolClassTeacher(ctx context.Context, schoolClassTeacherEvent kafka
 		gardeId := strconv.Itoa(int(ConvertGradeCodeInt(classGradeMiddle.GradeCode)))
 		// 查询该关联关系在智慧课堂是否存在
 		var isTeacherClassIsExist bool
-		isTeacherClassIsExist, err = CheckTeacherClassIsExist(dreamClassId, dreamTeacherId, subjectId, gardeId)
+		var teacherClassInfo dream_model.RbClassteacherEntity
+		isTeacherClassIsExist, teacherClassInfo, err = CheckTeacherClassIsExist(dreamClassId, dreamTeacherId, subjectId, gardeId)
 		if err != nil {
 			log.Printf("从智慧课堂查询老师(Id:%s)和班级(Id:%s)的关联关系失败！%s \n", dreamTeacherId, dreamClassId, err.Error())
 			continue
 		}
 		if isTeacherClassIsExist {
-			log.Printf("智慧课堂查询老师(Id:%s)和班级(Id:%s)的关联关系已经存在,不用处理了！\n", dreamTeacherId, dreamClassId)
-			continue
+			if schoolClassTeacherEvent.Old[key].Status > 0 && schoolClassTeacher.Status == 2 {
+				// 如果智慧课堂存在,但是智慧校园删除了,则删除智慧课堂的关联关系
+				err = global.DreamDB.Model(dream_model.RbClassteacherEntity{}).Where("id = ?", teacherClassInfo.ID).Delete(&teacherClassInfo).Error
+				if err != nil {
+					log.Printf("删除老师(Id:%s)和班级(Id:%s)的关联关系失败！\n", dreamTeacherId, dreamClassId)
+					continue
+				}
+
+			} else {
+				// 如果存在关联关系,更新
+				var updateData = map[string]interface{}{
+					"SubjectID": subjectId,
+					"GradeID":   gardeId,
+				}
+				err = global.DreamDB.Model(dream_model.RbClassteacherEntity{}).Where("id = ?", teacherClassInfo.ID).Updates(updateData).Error
+				if err != nil {
+					log.Printf("更新老师(Id:%s)和班级(Id:%s)的关联关系失败！\n", dreamTeacherId, dreamClassId)
+					continue
+				}
+			}
+
+		} else {
+			// 构造插入数据
+			newTeacherClassData = dream_model.RbClassteacherEntity{
+				ID:        genUuid(),
+				ClassID:   dreamClassId,
+				TeacherID: dreamTeacherId,
+				SubjectID: subjectId,
+				GradeID:   gardeId,
+			}
+			tx := global.DreamDB
+			err = tx.Create(newTeacherClassData).Error
+			if err != nil {
+				log.Printf("插入老师班级关联数据失败！%s \n", err.Error())
+				continue
+			}
 		}
-		// 构造插入数据
+
 	}
 	return
 
@@ -1514,12 +1550,129 @@ func (s *SyncMiddleDataService) SyncSchoolClassStudent(ctx context.Context, pers
 	}
 	return
 }
-func InsertSchoolClassStudent(ctx context.Context, schoolClassTeacherEvent kafkaStruct.SchoolClassStudentEvent) (err error) {
+func InsertSchoolClassStudent(ctx context.Context, schoolClassStudentEvent kafkaStruct.SchoolClassStudentEvent) (err error) {
+
+	for _, schoolClassStudent := range schoolClassStudentEvent.Data {
+		// 先验证学校是否在智慧课堂存在
+		var isSchoolExist bool
+		var schoolInfo SchoolMapping
+		isSchoolExist, schoolInfo, err = CheckSchoolExist(schoolClassStudent.SchoolId)
+		if !isSchoolExist {
+			fmt.Printf("当前学校Id(%s)在智慧课堂不存在,不能处理该关联数据！ \n", schoolClassStudent.SchoolId)
+			continue
+		}
+		// 获取当前学期
+		var currentTerm dream_model.RbTermEntity
+		currentTerm, err = GetTermBySchoolId(schoolInfo.FSchoolID)
+		if err != nil {
+			log.Printf("当前学校Id(%s) 获取智慧课堂学期失败%s！\n", schoolClassStudent.SchoolId, err.Error())
+			continue
+		}
+
+		// 判断班级是否在智慧课堂存在
+		var isClassExist bool
+		var classMappingInfo dream_model.RbDreamMiddleMappingEntity
+		isClassExist, classMappingInfo, err = GetDreamIdFromDream(schoolClassStudent.ClassId, TypeClass)
+		if err != nil {
+			log.Printf("从智慧课堂查询班级(Id:%s)失败！%s \n", schoolClassStudent.ClassId, err.Error())
+			continue
+		}
+		if !isClassExist {
+			log.Printf("该班级(Id:%s)在智慧课堂不存在,不能处理该关联数据！\n", schoolClassStudent.ClassId)
+			continue
+		}
+		dreamClassId := currentTerm.FFlag + classMappingInfo.DreamID
+		// 查询当前学生在智慧课堂是否存在
+		var isStudentExist bool
+		var studentMappingInfo dream_model.RbDreamMiddleMappingEntity
+		isStudentExist, studentMappingInfo, err = GetDreamIdFromDream(schoolClassStudent.StudentId, TypeStudent)
+		if err != nil {
+			log.Printf("从智慧课堂查询该学生(Id:%s)失败！%s \n", schoolClassStudent.StudentId, err.Error())
+			continue
+		}
+		if isStudentExist {
+			dreamStudentId := currentTerm.FFlag + studentMappingInfo.DreamID
+			// 如果存在直接更新
+			err = global.DreamDB.Model(dream_model.RbStudentEntity{}).Where("id = ?", dreamStudentId).Update("classId", dreamClassId).Error
+			if err != nil {
+				log.Printf("更新学生(Id:%s)和班级(Id:%s)的关联关系失败！\n", dreamStudentId, dreamClassId)
+				continue
+			}
+		} else {
+			log.Printf("此学生(Id:%s)在智慧课堂还不存在,不处理该关联关系！\n", schoolClassStudent.StudentId)
+			continue
+		}
+
+	}
 
 	return
 
 }
-func UpdateSchoolClassStudent(ctx context.Context, schoolClassTeacherEvent kafkaStruct.SchoolClassStudentEvent) (err error) {
+func UpdateSchoolClassStudent(ctx context.Context, schoolClassStudentEvent kafkaStruct.SchoolClassStudentEvent) (err error) {
+	for key, schoolClassStudent := range schoolClassStudentEvent.Data {
+		// 先验证学校是否在智慧课堂存在
+		var isSchoolExist bool
+		var schoolInfo SchoolMapping
+		isSchoolExist, schoolInfo, err = CheckSchoolExist(schoolClassStudent.SchoolId)
+		if !isSchoolExist {
+			fmt.Printf("当前学校Id(%s)在智慧课堂不存在,不能处理该关联数据！ \n", schoolClassStudent.SchoolId)
+			continue
+		}
+		// 获取当前学期
+		var currentTerm dream_model.RbTermEntity
+		currentTerm, err = GetTermBySchoolId(schoolInfo.FSchoolID)
+		if err != nil {
+			log.Printf("当前学校Id(%s) 获取智慧课堂学期失败%s！\n", schoolClassStudent.SchoolId, err.Error())
+			continue
+		}
+
+		// 判断班级是否在智慧课堂存在
+		var isClassExist bool
+		var classMappingInfo dream_model.RbDreamMiddleMappingEntity
+		isClassExist, classMappingInfo, err = GetDreamIdFromDream(schoolClassStudent.ClassId, TypeClass)
+		if err != nil {
+			log.Printf("从智慧课堂查询班级(Id:%s)失败！%s \n", schoolClassStudent.ClassId, err.Error())
+			continue
+		}
+		if !isClassExist {
+			log.Printf("该班级(Id:%s)在智慧课堂不存在,不能处理该关联数据！\n", schoolClassStudent.ClassId)
+			continue
+		}
+		dreamClassId := currentTerm.FFlag + classMappingInfo.DreamID
+		// 查询当前学生在智慧课堂是否存在
+		var isStudentExist bool
+		var studentMappingInfo dream_model.RbDreamMiddleMappingEntity
+		isStudentExist, studentMappingInfo, err = GetDreamIdFromDream(schoolClassStudent.StudentId, TypeStudent)
+		if err != nil {
+			log.Printf("从智慧课堂查询该学生(Id:%s)失败！%s \n", schoolClassStudent.StudentId, err.Error())
+			continue
+		}
+		if isStudentExist {
+			dreamStudentId := currentTerm.FFlag + studentMappingInfo.DreamID
+
+			if schoolClassStudentEvent.Old[key].Status > 0 && schoolClassStudent.Status == 2 {
+				// 如果存在直接更新
+				err = global.DreamDB.Model(dream_model.RbStudentEntity{}).Where("id = ?", dreamStudentId).Update("isdel", 1).Error
+				if err != nil {
+					log.Printf("将此学生(Id:%s)的isdel字段设置为1失败！\n", dreamStudentId)
+					continue
+				}
+
+			} else {
+				// 可能是学生转班级的更新
+				err = global.DreamDB.Model(dream_model.RbStudentEntity{}).Where("id = ?", dreamStudentId).Update("classId", dreamClassId).Error
+				if err != nil {
+					log.Printf("更新学生(Id:%s)和班级(Id:%s)的关联关系失败！\n", dreamStudentId, dreamClassId)
+					continue
+				}
+			}
+
+		} else {
+			log.Printf("此学生(Id:%s)在智慧课堂还不存在,不处理该关联关系！\n", schoolClassStudent.StudentId)
+			continue
+		}
+
+	}
 
 	return
 
@@ -1701,13 +1854,13 @@ func findMax(schoolId string) int64 {
 	return rbClassesEntity.ClassIndex
 }
 
-func CheckTeacherClassIsExist(teacherId, classId, gradeId, subjectId string) (bool, error) {
+func CheckTeacherClassIsExist(teacherId, classId, gradeId, subjectId string) (bool, dream_model.RbClassteacherEntity, error) {
 	var teacherClassInfo dream_model.RbClassteacherEntity
 	err := global.DreamDB.Model(dream_model.RbClassteacherEntity{}).Where("teacherId = ? AND classId = ? AND gradeId = ? AND subjectId = ?", teacherId, classId, gradeId, subjectId).First(&teacherClassInfo).Error
 	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
-		return false, err
+		return false, teacherClassInfo, err
 	}
-	return teacherClassInfo.ID != "", nil
+	return teacherClassInfo.ID != "", teacherClassInfo, nil
 }
 
 func CheckStudentIsExist(name, schoolId, classId string, grade int64) (bool, dream_model.RbStudentEntity, error) {

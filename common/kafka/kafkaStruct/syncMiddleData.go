@@ -86,7 +86,7 @@ type SchoolClassStudent struct {
 	SchoolId  string `json:"school_id"`
 	ClassId   string `json:"class_id"`
 	StudentId string `json:"student_id"`
-	Status    string `json:"status"`
+	Status    int64  `json:"status omitempty"`
 	RecordId  string `json:"record_id"`
 }
 
@@ -103,7 +103,7 @@ type SchoolClassTeacher struct {
 	TeacherId   string `json:"teacher_id"`
 	SubjectCode string `json:"subject_code"`
 	ClassId     string `json:"class_id"`
-	Status      string `json:"status"`
+	Status      int64  `json:"status omitempty"`
 	RecordId    string `json:"record_id"`
 }
 
