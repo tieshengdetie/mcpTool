@@ -40,34 +40,35 @@ func (h *syncMiddleData) HandleMessage(msg kafka.Message) {
 	case OrganizationSchool:
 		{
 			err = syncService.SyncSchool(ctx, msg.Value)
-			if err != nil {
-				log.Printf("处理%s数据出错%s \n", OrganizationSchool, err)
-			}
 		}
 	case SchoolClass:
 		{
 			err = syncService.SyncClass(ctx, msg.Value)
-			if err != nil {
-				log.Printf("处理%s数据出错%s \n", SchoolClass, err)
-			}
+
 		}
 	case Person:
 		{
 			err = syncService.SyncPerson(ctx, msg.Value)
-			if err != nil {
-				log.Printf("处理%s数据出错%s \n", Person, err)
-				return
-			}
+
 		}
 	case SchoolClassStudentContact:
 		{
+			err = syncService.SyncSchoolClassStudent(ctx, msg.Value)
+
 		}
 	case SchoolClassTeacherContact:
 		{
+			err = syncService.SyncSchoolClassTeacher(ctx, msg.Value)
+
 		}
 
 	}
+	if err != nil {
+		log.Printf("处理%s数据出错%s \n", commonResp.Table, err)
+		return
+	}
 	fmt.Printf("----消费完毕----\n")
+	return
 }
 
 func init() {
