@@ -12,8 +12,9 @@ import (
 const MiddlePlatUrlType = "middlePlatForm"
 
 var MiddlePlatUrlMap = urlMap{
-	"getSchoolList":   "/api/v1/organ-contact/info/school/list",               // 全量同步 -- 中台1.0通过组织机构ID分页查询所有学校信息
-	"getClassList":    "/api/v2/school/class/list",                            // 全量同步 -- 中台1.0通过学校ID和学期ID获取班级列表
+	"getSchoolList": "/api/v1/organ-contact/info/school/list", // 全量同步 -- 中台1.0通过组织机构ID分页查询所有学校信息
+	//"getClassList":    "/api/v2/school/class/list",                            // 全量同步 -- 中台1.0通过学校ID和学期ID获取班级列表
+	"getClassList":    "/api/v2/sync/school/class/list",                       // 全量同步 -- 中台1.0通过学校ID和学期ID获取班级列表
 	"getSemesterList": "/api/v1/school/{school_id}/semester/enum",             // 全量同步 -- 中台1.0通过学校ID获取全部学期信息
 	"getTeacherList":  "/api/v2/person/teacher/list/details",                  //全量同步 -- 中台1.0通过学校ID分页查询教师详情列表（包含班级任课信息）
 	"getStudentList":  "/api/v2/school/class/student",                         // 全量同步 -- 中台1.0通过学校ID+学段+年级+班级ID获取所有学生信息
@@ -116,7 +117,7 @@ func (q *MiddlePlatForm) GetSchoolTeacherList(ctx context.Context, page, pageSiz
 //	@param semesterId
 //	@return resp
 //	@return err
-func (q *MiddlePlatForm) GetSchoolClassList(ctx context.Context, page, pageSize int, schoolId, semesterId string) (resp httpStruct.MiddlePlatformClassListData, err error) {
+func (q *MiddlePlatForm) GetSchoolClassList(ctx context.Context, page, pageSize int, schoolId, semesterId, classId string) (resp httpStruct.MiddlePlatformClassListData, err error) {
 	var data = map[string]interface{}{}
 	if page > 0 {
 		data["page"] = strconv.Itoa(page)
@@ -130,6 +131,9 @@ func (q *MiddlePlatForm) GetSchoolClassList(ctx context.Context, page, pageSize 
 	}
 	if semesterId != "" {
 		data["semester_id"] = semesterId
+	}
+	if classId != "" {
+		data["class_id"] = classId
 	}
 	var receiver httpStruct.MiddlePlatformClassListResp
 	err = q.Request(ctx, utils.GET, data, "getClassList", &receiver)
