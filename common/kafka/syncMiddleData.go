@@ -38,29 +38,24 @@ func (h *syncMiddleData) HandleMessage(msg kafka.Message) {
 
 	switch commonResp.Table {
 	case OrganizationSchool:
-		{
-			err = syncService.SyncSchool(ctx, msg.Value)
-		}
+
+		err = syncService.SyncSchool(ctx, msg.Value)
+
 	case SchoolClass:
-		{
-			err = syncService.SyncClass(ctx, msg.Value)
 
-		}
+		err = syncService.SyncClass(ctx, msg.Value)
+
 	case Person:
-		{
-			err = syncService.SyncPerson(ctx, msg.Value)
 
-		}
+		err = syncService.SyncPerson(ctx, msg.Value)
+
 	case SchoolClassStudentContact:
-		{
-			err = syncService.SyncSchoolClassStudent(ctx, msg.Value)
 
-		}
+		err = syncService.SyncSchoolClassStudent(ctx, msg.Value)
+
 	case SchoolClassTeacherContact:
-		{
-			err = syncService.SyncSchoolClassTeacher(ctx, msg.Value)
 
-		}
+		err = syncService.SyncSchoolClassTeacher(ctx, msg.Value)
 
 	}
 	if err != nil {
