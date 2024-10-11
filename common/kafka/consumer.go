@@ -25,7 +25,7 @@ type Consumer struct {
 //	@param brokers
 //	@param topic
 //	@return *Consumer
-func NewConsumerWithSasl(brokers []string, handlers map[string]MessageHandler, groupIDs map[string]string, userName, password string) *Consumer {
+func NewConsumerWithSasl(brokers []string, handlers map[string]RegisterHandlerStruct, groupIDs map[string]string, userName, password string) *Consumer {
 	readers := make(map[string]*kafka.Reader)
 	caCert, err := os.ReadFile("./only-4096-ca-cert")
 	if err != nil {
@@ -48,12 +48,12 @@ func NewConsumerWithSasl(brokers []string, handlers map[string]MessageHandler, g
 		Password: password,
 	}
 
-	for topic := range handlers {
-		readers[topic] = kafka.NewReader(kafka.ReaderConfig{
-			Brokers:                brokers,         // broker地址 数组
-			GroupID:                groupIDs[topic], // 消费者组id，每个消费者组可以消费kafka的完整数据，但是同一个消费者组中的消费者根据设置的分区消费策略共同消费kafka中的数据
+	for key, registerHandler := range handlers {
+		readers[key] = kafka.NewReader(kafka.ReaderConfig{
+			Brokers:                brokers,                 // broker地址 数组
+			GroupID:                registerHandler.GroupId, // 消费者组id，每个消费者组可以消费kafka的完整数据，但是同一个消费者组中的消费者根据设置的分区消费策略共同消费kafka中的数据
 			GroupTopics:            nil,
-			Topic:                  topic, // 消费哪个topic
+			Topic:                  registerHandler.Topic, // 消费哪个topic
 			Partition:              0,
 			Dialer:                 &dialer,
 			QueueCapacity:          0,
@@ -85,14 +85,15 @@ func NewConsumerWithSasl(brokers []string, handlers map[string]MessageHandler, g
 	return &Consumer{readers: readers}
 }
 
-func NewConsumer(brokers []string, handlers map[string]MessageHandler, groupIDs map[string]string, userName, password string) *Consumer {
+func NewConsumer(brokers []string, handlers map[string]RegisterHandlerStruct) *Consumer {
 	readers := make(map[string]*kafka.Reader)
-	for topic := range handlers {
-		readers[topic] = kafka.NewReader(kafka.ReaderConfig{
-			Brokers:                brokers,         // broker地址 数组
-			GroupID:                groupIDs[topic], // 消费者组id，每个消费者组可以消费kafka的完整数据，但是同一个消费者组中的消费者根据设置的分区消费策略共同消费kafka中的数据
+	for key, registerHandler := range handlers {
+
+		readers[key] = kafka.NewReader(kafka.ReaderConfig{
+			Brokers:                brokers,                 // broker地址 数组
+			GroupID:                registerHandler.GroupId, // 消费者组id，每个消费者组可以消费kafka的完整数据，但是同一个消费者组中的消费者根据设置的分区消费策略共同消费kafka中的数据
 			GroupTopics:            nil,
-			Topic:                  topic, // 消费哪个topic
+			Topic:                  registerHandler.Topic, // 消费哪个topic
 			Partition:              0,
 			Dialer:                 nil,
 			QueueCapacity:          0,
@@ -125,10 +126,10 @@ func NewConsumer(brokers []string, handlers map[string]MessageHandler, groupIDs 
 }
 
 // StartConsumingWithHandlers ConsumeMessage 消费消息
-func (k *Consumer) StartConsumingWithHandlers(ctx context.Context, handlers map[string]MessageHandler) {
+func (k *Consumer) StartConsumingWithHandlers(ctx context.Context, registerHandlers map[string]RegisterHandlerStruct) {
 
-	for _, reader := range k.readers {
-		go func(r *kafka.Reader) {
+	for key, reader := range k.readers {
+		go func(k string, r *kafka.Reader) {
 			for {
 				msg, err := r.ReadMessage(ctx)
 				if err != nil {
@@ -136,13 +137,13 @@ func (k *Consumer) StartConsumingWithHandlers(ctx context.Context, handlers map[
 					continue
 				}
 				// 根据主题调用相应的消息处理器
-				if handler, ok := handlers[msg.Topic]; ok {
-					handler.HandleMessage(msg)
+				if registerHandler, ok := registerHandlers[k]; ok {
+					registerHandler.Handler.HandleMessage(msg)
 				} else {
 					log.Printf("没有找到当前topic对应的处理方法！: %s", msg.Topic)
 				}
 			}
-		}(reader)
+		}(key, reader)
 	}
 
 }

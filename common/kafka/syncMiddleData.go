@@ -13,6 +13,7 @@ import (
 type syncMiddleData struct{}
 
 const (
+	SyncKey                   = "syncMiddleData"
 	OrganizationSchool        = "t_organization_school"
 	OrganizationSchoolInfo    = "t_organization_school_info"
 	Person                    = "t_person"
@@ -67,5 +68,5 @@ func (h *syncMiddleData) HandleMessage(msg kafka.Message) {
 }
 
 func init() {
-	RegisterHandler("example", &syncMiddleData{}, "example")
+	RegisterHandler(SyncKey, "example", &syncMiddleData{}, "example")
 }
