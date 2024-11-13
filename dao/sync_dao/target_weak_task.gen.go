@@ -16,7 +16,7 @@ import (
 
 	"gorm.io/plugin/dbresolver"
 
-	"dreamEbagCommand/model/sync_model"
+	"DreamSyncTool/model/sync_model"
 )
 
 func newTargetWeakTaskEntity(db *gorm.DB, opts ...gen.DOOption) targetWeakTaskEntity {

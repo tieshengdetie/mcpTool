@@ -1,7 +1,7 @@
 package share
 
 import (
-	"dreamEbagCommand/model"
+	"DreamSyncTool/model"
 	"time"
 )
 

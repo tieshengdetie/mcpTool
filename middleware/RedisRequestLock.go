@@ -1,8 +1,8 @@
 package middleware
 
 import (
-	"dreamEbagCommand/global"
-	"dreamEbagCommand/utils"
+	"DreamSyncTool/global"
+	"DreamSyncTool/utils"
 	"fmt"
 	"github.com/gin-gonic/gin"
 	"time"

@@ -1,10 +1,10 @@
 package sendHttp
 
 import (
+	httpStruct "DreamSyncTool/common/sendHttp/types"
+	"DreamSyncTool/global"
+	"DreamSyncTool/utils"
 	"context"
-	httpStruct "dreamEbagCommand/common/sendHttp/types"
-	"dreamEbagCommand/global"
-	"dreamEbagCommand/utils"
 	"strconv"
 	"strings"
 )

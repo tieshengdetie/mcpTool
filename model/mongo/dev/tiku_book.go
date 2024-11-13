@@ -1,6 +1,6 @@
 package dev
 
-import "dreamEbagCommand/model/base"
+import "DreamSyncTool/model/base"
 
 //BOSN解析包
 

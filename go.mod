@@ -1,4 +1,4 @@
-module dreamEbagCommand
+module DreamSyncTool
 
 go 1.21
 

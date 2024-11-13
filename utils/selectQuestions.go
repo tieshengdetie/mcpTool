@@ -1,8 +1,8 @@
 package utils
 
 import (
-	"dreamEbagCommand/api/syncPractice/dto"
-	"dreamEbagCommand/model/sync_model"
+	"DreamSyncTool/api/syncPractice/dto"
+	"DreamSyncTool/model/sync_model"
 	"fmt"
 	"math/rand"
 	"time"

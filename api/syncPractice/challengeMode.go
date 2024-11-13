@@ -1,10 +1,10 @@
 package syncPractice
 
 import (
-	"dreamEbagCommand/api/syncPractice/dto"
-	"dreamEbagCommand/constants"
-	"dreamEbagCommand/service"
-	"dreamEbagCommand/utils"
+	"DreamSyncTool/api/syncPractice/dto"
+	"DreamSyncTool/constants"
+	"DreamSyncTool/service"
+	"DreamSyncTool/utils"
 	"github.com/gin-gonic/gin"
 	"net/http"
 )

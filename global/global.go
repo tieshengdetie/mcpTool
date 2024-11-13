@@ -1,7 +1,7 @@
 package global
 
 import (
-	"dreamEbagCommand/config"
+	"DreamSyncTool/config"
 
 	"github.com/go-redis/redis/v8"
 	"go.mongodb.org/mongo-driver/mongo"

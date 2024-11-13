@@ -1,12 +1,12 @@
 package service
 
 import (
+	"DreamSyncTool/api/questionBasket/dto"
+	"DreamSyncTool/common/sendHttp"
+	"DreamSyncTool/common/sendHttp/types"
+	"DreamSyncTool/global"
+	"DreamSyncTool/model/sync_model"
 	"context"
-	"dreamEbagCommand/api/questionBasket/dto"
-	"dreamEbagCommand/common/sendHttp"
-	"dreamEbagCommand/common/sendHttp/types"
-	"dreamEbagCommand/global"
-	"dreamEbagCommand/model/sync_model"
 	"encoding/json"
 	"errors"
 

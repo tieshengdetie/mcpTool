@@ -1,8 +1,8 @@
 package kafka
 
 import (
+	"DreamSyncTool/global"
 	"context"
-	"dreamEbagCommand/global"
 	"fmt"
 	"github.com/segmentio/kafka-go"
 	"strings"

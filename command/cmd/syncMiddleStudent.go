@@ -1,9 +1,9 @@
 package cmd
 
 import (
+	"DreamSyncTool/api/questionBasket/dto"
+	"DreamSyncTool/service"
 	"context"
-	"dreamEbagCommand/api/questionBasket/dto"
-	"dreamEbagCommand/service"
 	"fmt"
 	"github.com/spf13/cobra"
 )

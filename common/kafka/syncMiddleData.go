@@ -1,9 +1,9 @@
 package kafka
 
 import (
+	"DreamSyncTool/common/kafka/kafkaStruct"
+	"DreamSyncTool/service"
 	"context"
-	"dreamEbagCommand/common/kafka/kafkaStruct"
-	"dreamEbagCommand/service"
 	"fmt"
 	"github.com/goccy/go-json"
 	"github.com/segmentio/kafka-go"

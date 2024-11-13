@@ -1,9 +1,9 @@
 package syncPractice
 
 import (
-	"dreamEbagCommand/api/syncPractice/dto"
-	"dreamEbagCommand/service"
-	"dreamEbagCommand/utils"
+	"DreamSyncTool/api/syncPractice/dto"
+	"DreamSyncTool/service"
+	"DreamSyncTool/utils"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 	"net/http"

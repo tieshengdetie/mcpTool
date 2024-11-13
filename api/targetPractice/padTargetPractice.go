@@ -1,10 +1,10 @@
 package targetPractice
 
 import (
-	"dreamEbagCommand/api/targetPractice/dto"
-	taskCenterDto "dreamEbagCommand/api/taskCenter/dto"
-	"dreamEbagCommand/service"
-	"dreamEbagCommand/utils"
+	"DreamSyncTool/api/targetPractice/dto"
+	taskCenterDto "DreamSyncTool/api/taskCenter/dto"
+	"DreamSyncTool/service"
+	"DreamSyncTool/utils"
 	"net/http"
 
 	"github.com/gin-gonic/gin"

@@ -1,8 +1,8 @@
 package initialize
 
 import (
-	"dreamEbagCommand/dao/dws_dao"
-	"dreamEbagCommand/global"
+	"DreamSyncTool/dao/dws_dao"
+	"DreamSyncTool/global"
 	"fmt"
 	"net/url"
 	"strconv"

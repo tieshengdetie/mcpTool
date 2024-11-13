@@ -1,9 +1,9 @@
 package syncPractice
 
 import (
-	"dreamEbagCommand/api/syncPractice/dto"
-	"dreamEbagCommand/service"
-	"dreamEbagCommand/utils" // 确保引入 utils 包
+	"DreamSyncTool/api/syncPractice/dto"
+	"DreamSyncTool/service"
+	"DreamSyncTool/utils" // 确保引入 utils 包
 	"github.com/gin-gonic/gin"
 	"net/http"
 	"strconv"

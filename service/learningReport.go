@@ -1,13 +1,13 @@
 package service
 
 import (
+	"DreamSyncTool/api/syncPractice/dto"
+	"DreamSyncTool/api/syncPractice/vo"
+	"DreamSyncTool/dao/sync_dao"
+	"DreamSyncTool/model/mongo/dev"
+	"DreamSyncTool/model/sync_model"
+	"DreamSyncTool/utils"
 	"context"
-	"dreamEbagCommand/api/syncPractice/dto"
-	"dreamEbagCommand/api/syncPractice/vo"
-	"dreamEbagCommand/dao/sync_dao"
-	"dreamEbagCommand/model/mongo/dev"
-	"dreamEbagCommand/model/sync_model"
-	"dreamEbagCommand/utils"
 	"errors"
 	"fmt"
 	"go.mongodb.org/mongo-driver/bson"

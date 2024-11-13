@@ -1,6 +1,6 @@
 package dto
 
-import "dreamEbagCommand/share"
+import "DreamSyncTool/share"
 
 // 发布课程任务
 type SubmitStudyReq struct {

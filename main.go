@@ -1,11 +1,10 @@
 package main
 
 import (
+	_ "DreamSyncTool/common"
+	"DreamSyncTool/global"
+	"DreamSyncTool/initialize"
 	"context"
-	_ "dreamEbagCommand/common"
-	"dreamEbagCommand/common/kafka"
-	"dreamEbagCommand/global"
-	"dreamEbagCommand/initialize"
 	"errors"
 	"flag"
 	"fmt"
@@ -40,7 +39,7 @@ func main() {
 	//2.初始化路由
 	router := initialize.Routers()
 
-	consumer := kafka.StartConsumer()
+	//consumer := kafka.StartConsumer()
 	//注册rpc服务端
 	//gc := rpc2.InitGrpcServer()
 	//注册rpc客户端
@@ -71,6 +70,6 @@ func main() {
 	if err := srv.Shutdown(ctx); err != nil {
 		log.Fatal("Server forced to shutdown:", err)
 	}
-	consumer.Close()
+	//consumer.Close()
 	//gc.Stop()
 }

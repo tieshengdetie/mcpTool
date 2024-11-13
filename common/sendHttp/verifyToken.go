@@ -1,9 +1,9 @@
 package sendHttp
 
 import (
+	"DreamSyncTool/global"
+	"DreamSyncTool/utils"
 	"context"
-	"dreamEbagCommand/global"
-	"dreamEbagCommand/utils"
 	"encoding/json"
 	"errors"
 )

@@ -1,9 +1,9 @@
 package questionBasket
 
 import (
-	"dreamEbagCommand/api/questionBasket/dto"
-	"dreamEbagCommand/service"
-	"dreamEbagCommand/utils"
+	"DreamSyncTool/api/questionBasket/dto"
+	"DreamSyncTool/service"
+	"DreamSyncTool/utils"
 	"net/http"
 
 	"github.com/gin-gonic/gin"

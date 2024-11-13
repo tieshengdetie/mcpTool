@@ -5,7 +5,7 @@
 package dws_dao
 
 import (
-	"dreamEbagCommand/model/dws_model"
+	"DreamSyncTool/model/dws_model"
 	"context"
 
 	"gorm.io/gorm"

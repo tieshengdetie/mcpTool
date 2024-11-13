@@ -1,8 +1,8 @@
 package account
 
 import (
+	"DreamSyncTool/service"
 	"context"
-	"dreamEbagCommand/service"
 	"fmt"
 )
 

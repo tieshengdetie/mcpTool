@@ -1,8 +1,8 @@
 package sendHttp
 
 import (
-	"dreamEbagCommand/global"
-	"dreamEbagCommand/utils"
+	"DreamSyncTool/global"
+	"DreamSyncTool/utils"
 	"strconv"
 	"time"
 )

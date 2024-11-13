@@ -1,7 +1,7 @@
 package validators
 
 import (
-	"dreamEbagCommand/constants"
+	"DreamSyncTool/constants"
 	"github.com/go-playground/validator/v10"
 	"regexp"
 )

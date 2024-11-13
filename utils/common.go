@@ -1,8 +1,8 @@
 package utils
 
 import (
+	"DreamSyncTool/api/syncPractice/dto"
 	"bytes"
-	"dreamEbagCommand/api/syncPractice/dto"
 	"encoding/json"
 	"fmt"
 	"go.mongodb.org/mongo-driver/bson/primitive"

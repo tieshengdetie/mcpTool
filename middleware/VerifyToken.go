@@ -1,9 +1,9 @@
 package middleware
 
 import (
+	"DreamSyncTool/common/sendHttp"
+	"DreamSyncTool/utils"
 	"context"
-	"dreamEbagCommand/common/sendHttp"
-	"dreamEbagCommand/utils"
 	"fmt"
 	"net/http"
 

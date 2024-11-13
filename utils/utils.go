@@ -1,8 +1,8 @@
 package utils
 
 import (
+	"DreamSyncTool/common/sendHttp/types"
 	"crypto/rand"
-	"dreamEbagCommand/common/sendHttp/types"
 	"encoding/json"
 	"fmt"
 	"log"

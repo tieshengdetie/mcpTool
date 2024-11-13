@@ -1,15 +1,15 @@
 package service
 
 import (
+	"DreamSyncTool/common/kafka/kafkaStruct"
+	"DreamSyncTool/common/sendHttp"
+	"DreamSyncTool/global"
+	"DreamSyncTool/model/dream_model"
+	"DreamSyncTool/model/middle_model"
+	"DreamSyncTool/utils"
 	"context"
 	"crypto/hmac"
 	"crypto/sha256"
-	"dreamEbagCommand/common/kafka/kafkaStruct"
-	"dreamEbagCommand/common/sendHttp"
-	"dreamEbagCommand/global"
-	"dreamEbagCommand/model/dream_model"
-	"dreamEbagCommand/model/middle_model"
-	"dreamEbagCommand/utils"
 	"errors"
 	"fmt"
 	"github.com/goccy/go-json"

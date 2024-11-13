@@ -1,9 +1,9 @@
 package main
 
 import (
-	"dreamEbagCommand/global"
-	"dreamEbagCommand/initialize"
-	"dreamEbagCommand/utils"
+	"DreamSyncTool/global"
+	"DreamSyncTool/initialize"
+	"DreamSyncTool/utils"
 	"fmt"
 	"strings"
 

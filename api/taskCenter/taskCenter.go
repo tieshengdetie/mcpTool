@@ -1,10 +1,10 @@
 package taskCenter
 
 import (
-	targetDto "dreamEbagCommand/api/targetPractice/dto"
-	"dreamEbagCommand/api/taskCenter/dto"
-	"dreamEbagCommand/service"
-	"dreamEbagCommand/utils"
+	targetDto "DreamSyncTool/api/targetPractice/dto"
+	"DreamSyncTool/api/taskCenter/dto"
+	"DreamSyncTool/service"
+	"DreamSyncTool/utils"
 	"fmt"
 	"net/http"
 

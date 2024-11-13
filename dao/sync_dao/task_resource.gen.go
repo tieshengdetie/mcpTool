@@ -16,7 +16,7 @@ import (
 
 	"gorm.io/plugin/dbresolver"
 
-	"dreamEbagCommand/model/sync_model"
+	"DreamSyncTool/model/sync_model"
 )
 
 func newTaskResourceEntity(db *gorm.DB, opts ...gen.DOOption) taskResourceEntity {

@@ -1,9 +1,9 @@
 package middleware
 
 import (
+	"DreamSyncTool/global"
+	"DreamSyncTool/utils"
 	"bytes"
-	"dreamEbagCommand/global"
-	"dreamEbagCommand/utils"
 	"encoding/json"
 	"fmt"
 	"github.com/gin-gonic/gin"

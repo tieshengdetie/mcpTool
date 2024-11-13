@@ -1,8 +1,8 @@
 package router
 
 import (
-	"dreamEbagCommand/api/account"
-	"dreamEbagCommand/middleware"
+	"DreamSyncTool/api/account"
+	"DreamSyncTool/middleware"
 	"github.com/gin-gonic/gin"
 	"time"
 )

@@ -1,7 +1,7 @@
 package initialize
 
 import (
-	"dreamEbagCommand/global"
+	"DreamSyncTool/global"
 	"fmt"
 	"net/url"
 	"strconv"

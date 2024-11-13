@@ -1,9 +1,9 @@
 package targetPractice
 
 import (
-	"dreamEbagCommand/api/targetPractice/dto"
-	"dreamEbagCommand/service"
-	"dreamEbagCommand/utils"
+	"DreamSyncTool/api/targetPractice/dto"
+	"DreamSyncTool/service"
+	"DreamSyncTool/utils"
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
 	"net/http"

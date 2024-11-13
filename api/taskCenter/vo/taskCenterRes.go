@@ -1,7 +1,7 @@
 package vo
 
 import (
-	"dreamEbagCommand/common/sendHttp/types"
+	"DreamSyncTool/common/sendHttp/types"
 	"time"
 )
 

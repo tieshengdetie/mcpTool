@@ -1,8 +1,8 @@
 package rpc
 
 import (
-	"dreamEbagCommand/global"
-	accountPro "dreamEbagCommand/proto/account"
+	"DreamSyncTool/global"
+	accountPro "DreamSyncTool/proto/account"
 	"log"
 
 	"google.golang.org/grpc"

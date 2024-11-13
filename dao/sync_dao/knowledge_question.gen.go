@@ -16,7 +16,7 @@ import (
 
 	"gorm.io/plugin/dbresolver"
 
-	"dreamEbagCommand/model/sync_model"
+	"DreamSyncTool/model/sync_model"
 )
 
 func newKnowledgeQuestionEntity(db *gorm.DB, opts ...gen.DOOption) knowledgeQuestionEntity {

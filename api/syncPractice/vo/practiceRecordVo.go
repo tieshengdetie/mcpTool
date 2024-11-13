@@ -1,7 +1,7 @@
 package vo
 
 import (
-	"dreamEbagCommand/model/sync_model"
+	"DreamSyncTool/model/sync_model"
 	"go.mongodb.org/mongo-driver/bson"
 )
 

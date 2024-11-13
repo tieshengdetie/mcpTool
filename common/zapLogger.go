@@ -12,7 +12,7 @@ import (
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 
-	"dreamEbagCommand/global"
+	"DreamSyncTool/global"
 )
 
 func getWriter(filename string) io.Writer {

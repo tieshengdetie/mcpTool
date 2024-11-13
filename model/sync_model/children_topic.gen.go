@@ -4,7 +4,7 @@
 
 package sync_model
 
-import "dreamEbagCommand/model"
+import "DreamSyncTool/model"
 
 const TableNameChildrenTopicEntity = "children_topic"
 

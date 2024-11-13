@@ -5,7 +5,7 @@
 package sync_model
 
 import (
-	"dreamEbagCommand/model"
+	"DreamSyncTool/model"
 	"gorm.io/gorm"
 )
 

@@ -1,8 +1,8 @@
 package router
 
 import (
-	"dreamEbagCommand/api/taskCenter"
-	"dreamEbagCommand/middleware"
+	"DreamSyncTool/api/taskCenter"
+	"DreamSyncTool/middleware"
 
 	"github.com/gin-gonic/gin"
 )

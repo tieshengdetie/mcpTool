@@ -1,11 +1,11 @@
 package sendHttp
 
 import (
+	"DreamSyncTool/api/targetPractice/dto"
+	"DreamSyncTool/common/sendHttp/types"
+	"DreamSyncTool/global"
+	"DreamSyncTool/utils"
 	"context"
-	"dreamEbagCommand/api/targetPractice/dto"
-	"dreamEbagCommand/common/sendHttp/types"
-	"dreamEbagCommand/global"
-	"dreamEbagCommand/utils"
 	"encoding/json"
 	"errors"
 	"fmt"

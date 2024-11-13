@@ -1,7 +1,7 @@
 package initialize
 
 import (
-	"dreamEbagCommand/global"
+	"DreamSyncTool/global"
 	"github.com/go-redis/redis/v8"
 	"time"
 )

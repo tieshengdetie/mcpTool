@@ -40,6 +40,8 @@ type ServerConfig struct {
 	WrongQuestionUrl  string                  `mapstructure:"wrongQuestionUrl"`
 	Kafka             KafkaConfig             `mapstructure:"kafka"`
 	AccountGenerator  AccountGenerator        `mapstructure:"accountGenerator"`
+	Redis             RedisConfig             `mapstructure:"redis"`
+	AliYunModel       AliYunModelConfig       `mapstructure:"aliYunModel"`
 }
 type KafkaConfig struct {
 	Brokers  string `mapstructure:"brokers"`
@@ -86,4 +88,13 @@ type VerifyTokenConfig struct {
 type AccountGenerator struct {
 	BaseUrl  string `mapstructure:"baseUrl"`
 	ApiToken string `mapstructure:"apiToken"`
+}
+type RedisConfig struct {
+	Host     string `mapstructure:"host"`
+	Password string `mapstructure:"password"`
+}
+
+type AliYunModelConfig struct {
+	BaseUrl string `mapstructure:"baseUrl"`
+	AppKey  string `mapstructure:"appKey"`
 }

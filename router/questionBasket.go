@@ -1,8 +1,8 @@
 package router
 
 import (
-	"dreamEbagCommand/api/questionBasket"
-	"dreamEbagCommand/middleware"
+	"DreamSyncTool/api/questionBasket"
+	"DreamSyncTool/middleware"
 
 	"github.com/gin-gonic/gin"
 )

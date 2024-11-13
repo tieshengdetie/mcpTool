@@ -1,15 +1,15 @@
 package service
 
 import (
+	"DreamSyncTool/api/targetPractice/dto"
+	"DreamSyncTool/api/targetPractice/vo"
+	"DreamSyncTool/common/sendHttp"
+	"DreamSyncTool/common/sendHttp/types"
+	"DreamSyncTool/constants"
+	"DreamSyncTool/global"
+	"DreamSyncTool/model/dws_model"
+	"DreamSyncTool/utils"
 	"context"
-	"dreamEbagCommand/api/targetPractice/dto"
-	"dreamEbagCommand/api/targetPractice/vo"
-	"dreamEbagCommand/common/sendHttp"
-	"dreamEbagCommand/common/sendHttp/types"
-	"dreamEbagCommand/constants"
-	"dreamEbagCommand/global"
-	"dreamEbagCommand/model/dws_model"
-	"dreamEbagCommand/utils"
 	"encoding/json"
 	"errors"
 	"fmt"

@@ -1,7 +1,7 @@
 package utils
 
 import (
-	"dreamEbagCommand/constants"
+	"DreamSyncTool/constants"
 	"time"
 )
 

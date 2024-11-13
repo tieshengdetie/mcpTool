@@ -4,7 +4,7 @@
 
 package dws_model
 
-import "dreamEbagCommand/model"
+import "DreamSyncTool/model"
 
 const TableNameDwsStudentAnswerEntity = "dws_student_answer"
 

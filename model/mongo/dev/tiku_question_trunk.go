@@ -1,7 +1,7 @@
 package dev
 
 import (
-	"dreamEbagCommand/model/base"
+	"DreamSyncTool/model/base"
 )
 
 type QuestionTrunk struct {

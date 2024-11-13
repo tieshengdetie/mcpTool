@@ -1,7 +1,7 @@
 package vo
 
 import (
-	"dreamEbagCommand/model"
+	"DreamSyncTool/model"
 )
 
 type AccountVo struct {

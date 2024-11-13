@@ -16,7 +16,7 @@ import (
 
 	"gorm.io/plugin/dbresolver"
 
-	"dreamEbagCommand/model/dream_model"
+	"DreamSyncTool/model/dream_model"
 )
 
 func newRbUserRoleEntity(db *gorm.DB, opts ...gen.DOOption) rbUserRoleEntity {

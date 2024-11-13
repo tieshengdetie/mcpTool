@@ -1,9 +1,9 @@
 package rpc
 
 import (
-	"dreamEbagCommand/global"
-	accountPro "dreamEbagCommand/proto/account"
-	"dreamEbagCommand/utils"
+	"DreamSyncTool/global"
+	accountPro "DreamSyncTool/proto/account"
+	"DreamSyncTool/utils"
 	"fmt"
 	"log"
 	"net"
