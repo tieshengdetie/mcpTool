@@ -11,4 +11,8 @@ func InitAliYunModelRouter(Router *gin.RouterGroup) {
 	aliYunModelApi := aliYunModel.NewAliYunModel()
 	registerRouter.GET("askQuestion", aliYunModelApi.AskQuestion)
 	registerRouter.GET("askQuestionByStream", aliYunModelApi.AskQuestionByStream)
+	registerRouter.GET("pagePay", aliYunModelApi.PagePay)
+	registerRouter.GET("qrCodePay", aliYunModelApi.QrCodePay)
+	registerRouter.GET("returnUrl", aliYunModelApi.ReturnUrl)
+	registerRouter.POST("callBack", aliYunModelApi.CallBack)
 }

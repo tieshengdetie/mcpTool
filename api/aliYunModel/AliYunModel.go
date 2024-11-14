@@ -6,6 +6,8 @@ import (
 	"DreamSyncTool/utils"
 	"fmt"
 	"github.com/gin-gonic/gin"
+	"github.com/go-pay/gopay/alipay"
+	"github.com/go-pay/xlog"
 	"net/http"
 )
 
@@ -32,6 +34,11 @@ func (a *AliYunModel) AskQuestion(ctx *gin.Context) {
 	return
 }
 
+// AskQuestionByStream
+//
+//	@Description: 流式返回
+//	@receiver a
+//	@param ctx
 func (a *AliYunModel) AskQuestionByStream(ctx *gin.Context) {
 	var req dto.AskQuestionReq
 	if err := ctx.ShouldBind(&req); err != nil {
@@ -64,5 +71,122 @@ func (a *AliYunModel) AskQuestionByStream(ctx *gin.Context) {
 			}
 		}
 	}
+}
+
+// PagePay
+//
+//	@Description: 网站支付
+//	@receiver a
+//	@param ctx
+func (a *AliYunModel) PagePay(ctx *gin.Context) {
+	var req dto.PayReq
+	if err := ctx.ShouldBind(&req); err != nil {
+		message := utils.ShowErrorMessage(err)
+		utils.Fail(ctx, message)
+		return
+	}
+
+	//放入service层做处理
+	aliYunModelService := service.AliYunModel{}
+	data, err := aliYunModelService.PagePay(ctx, req)
+	if err != nil {
+		utils.Fail(ctx, err.Error())
+		return
+	}
+	ctx.Redirect(http.StatusMovedPermanently, data)
 	return
+}
+
+// QrCodePay
+//
+//	@Description: 扫码支付
+//	@receiver a
+//	@param ctx
+func (a *AliYunModel) QrCodePay(ctx *gin.Context) {
+	var req dto.OrCodePayReq
+	if err := ctx.ShouldBind(&req); err != nil {
+		message := utils.ShowErrorMessage(err)
+		utils.Fail(ctx, message)
+		return
+	}
+
+	//放入service层做处理
+	aliYunModelService := service.AliYunModel{}
+	data, err := aliYunModelService.QrCodePay(ctx, req)
+	if err != nil {
+		utils.Fail(ctx, err.Error())
+		return
+	}
+	utils.Success(ctx, data)
+	//ctx.Redirect(http.StatusMovedPermanently, data["qr_code"])
+}
+
+// CallBack
+//
+//	@Description: 支付回调
+//	@receiver a
+//	@param ctx
+func (a *AliYunModel) CallBack(ctx *gin.Context) {
+
+	var aliPayPublicKey = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqYn76mn9UO1P49othAe9HoyreRSAbznmIA9Ph6I8g3HvHBtTsTUJYd4B9m+UsINr+HTtIxQLIcQnDmZInacEj44NlMCIbroNn1F6jbYC+Jox1WK6/15SiEJX2iGDtIlcme5YzbG1e0XX9ukk+BHtzxp/VGu75t53HJMpjXpWx/801WRJEc7zP2B9jsJzgArh3ieAKdFU3zKLyAmv7I+Yh9g0n+MWNcqRTf/EJaVXERitqEfy/Wm75Pjj1k/paSYuIgAm3DXxEtjjLJTw+zQyK4RWj9StNgBDm2FkJBhq/G27IkCRrvoHbqJ9kAngWvh/M/pQ0C6Ud3ByRLglIFtCuQIDAQAB"
+	// 解析异步通知的参数
+	//    req：*http.Request
+	notifyReq, err := alipay.ParseNotifyToBodyMap(ctx.Request) // c.Request 是 gin 框架的写法
+	if err != nil {
+		xlog.Error(err)
+		return
+	}
+
+	// 支付宝异步通知验签（公钥模式）
+	ok, err := alipay.VerifySign(aliPayPublicKey, notifyReq)
+	if err != nil {
+		xlog.Error(err)
+		return
+	}
+	fmt.Println(ok)
+	// ====异步通知，返回支付宝平台的信息====
+	//    文档：https://opendocs.alipay.com/open/203/105286
+	//    程序执行完后必须打印输出“success”（不包含引号）。如果商户反馈给支付宝的字符不是success这7个字符，支付宝服务器会不断重发通知，直到超过24小时22分钟。一般情况下，25小时以内完成8次通知（通知的间隔频率一般是：4m,10m,10m,1h,2h,6h,15h）
+
+	// 此写法是 gin 框架返回支付宝的写法
+	ctx.String(http.StatusOK, "%s", "success")
+
+}
+
+type AliPayReturnParameters struct {
+	Charset     string `json:"charset"`
+	OutTradeNo  string `json:"out_trade_no"`
+	Method      string `json:"method"`
+	TotalAmount string `json:"total_amount"`
+	Sign        string `json:"sign"`
+	TradeNo     string `json:"trade_no"`
+	AuthAppID   string `json:"auth_app_id"`
+	Version     string `json:"version"`
+	AppID       string `json:"app_id"`
+	SignType    string `json:"sign_type"`
+	SellerID    string `json:"seller_id"`
+	Timestamp   string `json:"timestamp"`
+}
+
+// ReturnUrl
+//
+//	@Description: 支付成功跳转
+//	@receiver a
+//	@param ctx
+func (a *AliYunModel) ReturnUrl(ctx *gin.Context) {
+	var aliPayPublicKey = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqYn76mn9UO1P49othAe9HoyreRSAbznmIA9Ph6I8g3HvHBtTsTUJYd4B9m+UsINr+HTtIxQLIcQnDmZInacEj44NlMCIbroNn1F6jbYC+Jox1WK6/15SiEJX2iGDtIlcme5YzbG1e0XX9ukk+BHtzxp/VGu75t53HJMpjXpWx/801WRJEc7zP2B9jsJzgArh3ieAKdFU3zKLyAmv7I+Yh9g0n+MWNcqRTf/EJaVXERitqEfy/Wm75Pjj1k/paSYuIgAm3DXxEtjjLJTw+zQyK4RWj9StNgBDm2FkJBhq/G27IkCRrvoHbqJ9kAngWvh/M/pQ0C6Ud3ByRLglIFtCuQIDAQAB"
+	notifyReq, err := alipay.ParseNotifyToBodyMap(ctx.Request) // c.Request 是 gin 框架的写法
+	if err != nil {
+		xlog.Error(err)
+		return
+	}
+	// 支付宝异步通知验签（公钥模式）
+	ok, err := alipay.VerifySign(aliPayPublicKey, notifyReq)
+	if err != nil {
+		xlog.Error(err)
+		return
+	}
+	fmt.Println("支付成功跳转", ok)
+	ctx.String(http.StatusOK, "%s", "success")
+
 }
