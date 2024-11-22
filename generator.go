@@ -31,11 +31,11 @@ func main() {
 	//初始化配置文件
 	initialize.InitConfig("local")
 	fmt.Println(utils.MapToJson(global.ServerConfig), "配置文件")
-	username := global.ServerConfig.MiddleDataSource.Username
-	password := global.ServerConfig.MiddleDataSource.Password
-	hostname := global.ServerConfig.MiddleDataSource.Host
-	port := global.ServerConfig.MiddleDataSource.Port
-	database := global.ServerConfig.MiddleDataSource.Database
+	username := global.ServerConfig.DataSource.Username
+	password := global.ServerConfig.DataSource.Password
+	hostname := global.ServerConfig.DataSource.Host
+	port := global.ServerConfig.DataSource.Port
+	database := global.ServerConfig.DataSource.Database
 	dsn := fmt.Sprintf("%s:%s@(%s:%d)/%s?charset=utf8mb4&parseTime=True&loc=Local",
 		username, password, hostname, port, database)
 	// 连接数据库
@@ -48,8 +48,8 @@ func main() {
 	g := gen.NewGenerator(gen.Config{
 		// 相对执行`go run`时的路径, 会自动创建目录
 
-		OutPath:      "./dao/middle_dao",     //curd代码的输出路径
-		ModelPkgPath: "./model/middle_model", //model代码的输出路径
+		OutPath:      "./dao/sync_dao",     //curd代码的输出路径
+		ModelPkgPath: "./model/sync_model", //model代码的输出路径
 
 		// WithDefaultQuery 生成默认查询结构体(作为全局变量使用), 即`Q`结构体和其字段(各表模型)
 		// WithoutContext 生成没有context调用限制的代码供查询

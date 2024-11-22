@@ -30,7 +30,7 @@ func main() {
 	initialize.InitConfig(envString)
 	initialize.InitDreamDB()
 	initialize.InitMiddleDB()
-	//initialize.InitDB()
+	initialize.InitDB()
 	//initialize.InitDwsDB()
 	//initialize.InitMongo()
 	//initialize.InitRedisDb()

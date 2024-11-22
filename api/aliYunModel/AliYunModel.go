@@ -2,6 +2,8 @@ package aliYunModel
 
 import (
 	"DreamSyncTool/api/aliYunModel/dto"
+	"DreamSyncTool/global"
+	"DreamSyncTool/model/sync_model"
 	"DreamSyncTool/service"
 	"DreamSyncTool/utils"
 	"fmt"
@@ -62,8 +64,11 @@ func (a *AliYunModel) AskQuestionByStream(ctx *gin.Context) {
 			if !ok {
 				return // 完成
 			}
-			fmt.Fprintf(ctx.Writer, "%s\n", line) // 将每一行写入响应
-			flusher.Flush()                       // 确保缓冲区数据发送到客户端
+			_, err := fmt.Fprintf(ctx.Writer, "%s\n", line)
+			if err != nil {
+				return
+			} // 将每一行写入响应
+			flusher.Flush() // 确保缓冲区数据发送到客户端
 		case err := <-errors:
 			if err != nil {
 				ctx.String(http.StatusInternalServerError, "Error: %v", err)
@@ -189,4 +194,109 @@ func (a *AliYunModel) ReturnUrl(ctx *gin.Context) {
 	fmt.Println("支付成功跳转", ok)
 	ctx.String(http.StatusOK, "%s", "success")
 
+}
+
+// Login
+//
+//	@Description: 登录
+//	@receiver a
+//	@return ctx
+func (a *AliYunModel) Login(ctx *gin.Context) {
+	appId := "C9IBB9tlKT69T4OGarFT"
+	var security = sync_model.AiSecurityEntity{}
+	global.DB.Model(&sync_model.AiSecurityEntity{}).Where("app_id = ?", appId).First(&security)
+	fmt.Println(security.PublicKey)
+	// 返回用公钥加了密的秘钥
+	encryptedKey, err := utils.EncryptRSA(security.AesKey, security.PublicKey)
+	if err != nil {
+		fmt.Println("Error encrypting AES key:", err)
+		utils.Fail(ctx, err.Error())
+		return
+	}
+	//// 用golang的函数解密一下
+	//decryptedKey, err := utils.DecryptRSA(encryptedKey, security.PrivateKey)
+	//if err != nil {
+	//	fmt.Println("Error encrypting AES key:", err)
+	//	utils.Fail(ctx, err.Error())
+	//	return
+	//}
+	utils.Success(ctx, encryptedKey)
+	return
+}
+
+//
+// GenerateDecryptKey
+//  @Description: 生成解密密钥
+//  @receiver a
+//  @return ctx
+//
+
+func (a *AliYunModel) GenerateDecryptKey(ctx *gin.Context) {
+	aesKey, err := utils.GenerateAESKey(32) // 256位AES密钥
+	if err != nil {
+		fmt.Println("Error generating AES key:", err)
+		utils.Fail(ctx, err.Error())
+		return
+	}
+	privateKey, publicKey, err := utils.GenerateRSAKeys(2048)
+	if err != nil {
+		fmt.Println("Error generating RSA keys:", err)
+		utils.Fail(ctx, err.Error())
+		return
+	}
+	appId := utils.RandomString(20)
+	insertData := sync_model.AiSecurityEntity{
+		PrivateKey: privateKey,
+		PublicKey:  publicKey,
+		AesKey:     aesKey,
+		AppID:      appId,
+	}
+	err = global.DB.Create(&insertData).Error
+	if err != nil {
+		utils.Fail(ctx, err.Error())
+		return
+	}
+	resp := map[string]interface{}{
+		"private_key": privateKey,
+		"public_key":  publicKey,
+		"aes_key":     aesKey,
+		"app_id":      appId,
+	}
+	utils.Success(ctx, resp)
+}
+
+func (a *AliYunModel) GetData(ctx *gin.Context) {
+	//data := "{\"task_id\":\"123456\",\"class_id\":\"6543321\"}"
+	//key := "Y86yIcbyISTQGzPr3+hml5QaNmKYNibaVLkuH3aTbTU="
+	//param, err := utils.EncryptAES([]byte(data), []byte(key))
+	//if err != nil {
+	//	return
+	//}
+	//aes, err := utils.DecryptAES([]byte(param), []byte(key))
+	//if err != nil {
+	//	fmt.Println(err)
+	//	return
+	//}
+	//fmt.Println(aes)
+
+	var req dto.GetDataReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		message := utils.ShowErrorMessage(err)
+		utils.Fail(ctx, message)
+		return
+	}
+	fmt.Println(req)
+	utils.Success(ctx, req)
+
+}
+
+func (a *AliYunModel) TestGet(ctx *gin.Context) {
+	var req dto.TestGetReq
+	if err := ctx.ShouldBindQuery(&req); err != nil {
+		message := utils.ShowErrorMessage(err)
+		utils.Fail(ctx, message)
+		return
+	}
+	utils.PrintStructToJson(req)
+	utils.Success(ctx, req)
 }
