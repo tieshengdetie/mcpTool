@@ -46,3 +46,7 @@ type TestGetReq struct {
 	TaskID  int64  `json:"task_id" form:"task_id"`
 	Desc    string `json:"desc" form:"desc"`
 }
+
+type TestDifyWorkFlowReq struct {
+	QuestionId string `json:"question_id"`
+}

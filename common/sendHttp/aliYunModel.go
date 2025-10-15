@@ -39,6 +39,28 @@ func (a *AliYunModelHttp) Request(ctx context.Context, method int, data map[stri
 	return utils.HTTPRequestByReceiver(method, fullUrl, data, headers, nil, receiver)
 }
 
+func (a *AliYunModelHttp) TestLlmWorkFlow(ctx context.Context, questionId string) (map[string]interface{}, error) {
+	//设置请求头
+	headers := make(map[string]string)
+	headers["Authorization"] = "Bearer " + "app-YdWRDEa1rMKgbjRNCkfqp8z2"
+
+	fullUrl := "http://localhost/v1/workflows/run"
+	var pointResp = map[string]interface{}{}
+	var inputs = map[string]interface{}{
+		"question_id": questionId,
+	}
+	var param = map[string]interface{}{
+		"inputs":        inputs,
+		"response_mode": "blocking",
+		"user":          "abc-123",
+	}
+	err := utils.HTTPRequestByReceiver(utils.PostJson, fullUrl, param, headers, nil, &pointResp)
+	if err != nil {
+		return nil, err
+	}
+	return pointResp, nil
+}
+
 // AskQuestion
 //
 //	@Description: 向模型提问

@@ -21,4 +21,6 @@ func InitAliYunModelRouter(Router *gin.RouterGroup) {
 	registerRouter.POST("login", aliYunModelApi.Login)
 	registerRouter.POST("getData", middleware.DecryptParam(), aliYunModelApi.GetData)
 	registerRouter.GET("testGet", middleware.DecryptParam(), aliYunModelApi.TestGet)
+
+	registerRouter.POST("testLlmWorkFlow", aliYunModelApi.TestLlmWorkFlow)
 }

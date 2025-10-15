@@ -19,6 +19,8 @@ var (
 	DwsDB    *gorm.DB
 	DreamDB  *gorm.DB
 	MiddleDB *gorm.DB
+	QwenDB   *gorm.DB
+	PostDB   *gorm.DB
 	RedisDb  *redis.Client
 	Mongo    map[string]*mongo.Client
 )

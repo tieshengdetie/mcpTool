@@ -137,3 +137,12 @@ func (a *AliYunModel) QrCodePay(ctx context.Context, req dto.OrCodePayReq) (resp
 	}
 	return rsp, nil
 }
+
+func (a *AliYunModel) TestLlmWorkFlow(ctx context.Context, req dto.TestDifyWorkFlowReq) (resp interface{}, err error) {
+	resp, err = sendHttp.AliYunModel.TestLlmWorkFlow(ctx, req.QuestionId)
+	if err != nil {
+		return
+	}
+	utils.PrintStructToJson(resp)
+	return
+}

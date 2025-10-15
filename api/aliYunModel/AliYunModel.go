@@ -300,3 +300,26 @@ func (a *AliYunModel) TestGet(ctx *gin.Context) {
 	utils.PrintStructToJson(req)
 	utils.Success(ctx, req)
 }
+
+// TestLlmWorkFlow
+//
+//	@Description: 调用dify流程
+//	@receiver a
+//	@param ctx
+//	@return {}
+func (a *AliYunModel) TestLlmWorkFlow(ctx *gin.Context) {
+	var req dto.TestDifyWorkFlowReq
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		message := utils.ShowErrorMessage(err)
+		utils.Fail(ctx, message)
+		return
+	}
+	//放入service层做处理
+	aliYunModelService := service.AliYunModel{}
+	data, err := aliYunModelService.TestLlmWorkFlow(ctx, req)
+	if err != nil {
+		utils.Fail(ctx, err.Error())
+		return
+	}
+	utils.Success(ctx, data)
+}

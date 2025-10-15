@@ -27,13 +27,17 @@ func main() {
 	flag.Parse()
 	fmt.Println(envString, "当前环境")
 	// 1.初始化配置
-	initialize.InitConfig(envString)
-	initialize.InitDreamDB()
-	initialize.InitMiddleDB()
+	initialize.InitConfig2(envString)
+	//initialize.InitConfig(envString)
+	//initialize.InitDreamDB()
+	//initialize.InitMiddleDB()
+	initialize.InitDreamQwenDB()
 	initialize.InitDB()
 	//initialize.InitDwsDB()
 	//initialize.InitMongo()
 	//initialize.InitRedisDb()
+	// 初始化PostgreSQL数据库
+	initialize.InitPgTcmsDB()
 	//初始化自定义校验器
 	//initialize.InitValidate()
 	//2.初始化路由

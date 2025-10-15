@@ -22,6 +22,8 @@ func Routers() *gin.Engine {
 	//router.InitTargetPracticeRouter(ApiGroup) // 靶向练习
 	//router.InitTaskCenterRouter(ApiGroup)     //任务中心
 	//router.InitQuestionBasketRouter(ApiGroup) // 试题篮
-	router.InitAliYunModelRouter(ApiGroup) // 阿里云模型
+	//router.InitAliYunModelRouter(ApiGroup) // 阿里云模型
+	router.InitDreamQwenRouter(ApiGroup)
+	router.InitArticleRouter(ApiGroup) // 文章管理
 	return Router
 }
