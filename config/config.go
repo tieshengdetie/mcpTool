@@ -44,6 +44,13 @@ type ServerConfig struct {
 	AccountGenerator  AccountGenerator        `mapstructure:"accountGenerator" yaml:"accountGenerator"`
 	Redis             RedisConfig             `mapstructure:"redis" yaml:"redis"`
 	AliYunModel       AliYunModelConfig       `mapstructure:"aliYunModel" yaml:"aliYunModel"`
+	AliYunOss         AliYunOssConfig         `mapstructure:"aliYunOss" yaml:"aliYunOss"`
+}
+type AliYunOssConfig struct {
+	Endpoint        string `mapstructure:"endpoint" yaml:"endpoint"`
+	AccessKeyId     string `mapstructure:"accessKeyId" yaml:"accessKeyId"`
+	AccessKeySecret string `mapstructure:"accessKeySecret" yaml:"accessKeySecret"`
+	BucketName      string `mapstructure:"bucketName" yaml:"bucketName"`
 }
 
 type KafkaConfig struct {

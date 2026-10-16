@@ -7,10 +7,11 @@ import (
 	"DreamSyncTool/service"
 	"DreamSyncTool/utils"
 	"fmt"
+	"net/http"
+
 	"github.com/gin-gonic/gin"
 	"github.com/go-pay/gopay/alipay"
 	"github.com/go-pay/xlog"
-	"net/http"
 )
 
 type AliYunModel struct{}
@@ -266,18 +267,18 @@ func (a *AliYunModel) GenerateDecryptKey(ctx *gin.Context) {
 }
 
 func (a *AliYunModel) GetData(ctx *gin.Context) {
-	//data := "{\"task_id\":\"123456\",\"class_id\":\"6543321\"}"
-	//key := "Y86yIcbyISTQGzPr3+hml5QaNmKYNibaVLkuH3aTbTU="
-	//param, err := utils.EncryptAES([]byte(data), []byte(key))
-	//if err != nil {
-	//	return
-	//}
-	//aes, err := utils.DecryptAES([]byte(param), []byte(key))
-	//if err != nil {
-	//	fmt.Println(err)
-	//	return
-	//}
-	//fmt.Println(aes)
+	data := "{\"task_id\":\"123456\",\"class_id\":\"6543321\"}"
+	key := "Y86yIcbyISTQGzPr3+hml5QaNmKYNibaVLkuH3aTbTU="
+	param, err := utils.EncryptAES([]byte(data), []byte(key))
+	if err != nil {
+		return
+	}
+	aes, err := utils.DecryptAES([]byte(param), []byte(key))
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(aes)
 
 	var req dto.GetDataReq
 	if err := ctx.ShouldBindJSON(&req); err != nil {

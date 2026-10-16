@@ -36,7 +36,7 @@ func InitConfigClient() (*NacosClient, error) {
 	}
 	// 客户端配置
 	clientConfig := constant.ClientConfig{
-		NamespaceId:         "", // 如果不需要命名空间，可以留空
+		NamespaceId:         "public", // 如果不需要命名空间，可以留空
 		TimeoutMs:           5000,
 		NotLoadCacheAtStart: true,
 		LogDir:              "/tmp/nacos/log",
